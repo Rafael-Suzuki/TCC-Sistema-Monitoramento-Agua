@@ -1,18 +1,20 @@
-# Sistema de Monitoramento de Água - Ouro Preto
+# Sistema de Monitoramento de Água - João Monlevade
 
 ## Descrição
 
-API Backend para sistema de monitoramento do abastecimento de água nos bairros de Ouro Preto. Este sistema permite o gerenciamento de status de fornecimento de água, autenticação de usuários e administração do sistema.
+API Backend para sistema de monitoramento do abastecimento de água nos bairros de João Monlevade. Este sistema permite o gerenciamento de status de fornecimento de água, autenticação de usuários e administração do sistema.
 
 ## Tecnologias Utilizadas
 
 - **Node.js** - Runtime JavaScript
-- **NestJS** - Framework para Node.js
+- **Express.js** - Framework web para Node.js
 - **PostgreSQL** - Banco de dados relacional
 - **Sequelize** - ORM para PostgreSQL
 - **JWT** - Autenticação via tokens
 - **Bcrypt** - Hash de senhas
-- **Passport** - Middleware de autenticação
+- **Joi** - Validação de dados
+- **Helmet** - Segurança HTTP
+- **CORS** - Cross-Origin Resource Sharing
 
 ## Funcionalidades
 
@@ -30,9 +32,9 @@ API Backend para sistema de monitoramento do abastecimento de água nos bairros 
 ### Status dos Bairros
 - Cadastro e atualização de status de fornecimento
 - Consulta pública de status
-- Atualização em lote
-- Estatísticas e relatórios
-- Status disponíveis: `ok`, `manutencao`, `desabastecido`, `sem_info`
+- Histórico de status por bairro
+- Analytics e estatísticas
+- Status disponíveis: `normal`, `intermitente`, `intermitente_manutencao`, `falta`, `falta_manutencao`, `sem_informacao`
 
 ## Estrutura do Projeto
 
@@ -42,22 +44,24 @@ src/
 │   ├── decorators/      # Decorators customizados
 │   ├── dto/             # Data Transfer Objects
 │   ├── guards/          # Guards de autenticação
-│   └── strategies/      # Estratégias do Passport
+│   └── strategies/      # Estratégias JWT
 ├── common/              # Utilitários compartilhados
 │   ├── filters/         # Filtros de exceção
 │   ├── interceptors/    # Interceptors
 │   ├── pipes/           # Pipes de validação
 │   └── utils/           # Funções utilitárias
+├── controllers/         # Controllers da API
 ├── database/            # Configuração do banco
 │   └── models/          # Modelos Sequelize
+├── interceptors/        # Interceptors de logging
+├── middleware/          # Middlewares customizados
+├── models/              # Modelos do banco
+├── pipes/               # Pipes de validação
 ├── status/              # Módulo de status dos bairros
 │   └── dto/             # DTOs do módulo
 ├── users/               # Módulo de usuários
 │   └── dto/             # DTOs do módulo
-├── app.controller.js    # Controller principal
-├── app.module.js        # Módulo principal
-├── app.service.js       # Service principal
-└── main.js              # Arquivo de inicialização
+└── main.js              # Arquivo principal Express
 ```
 
 ## Instalação
@@ -107,10 +111,12 @@ src/
 ```env
 DB_HOST=localhost
 DB_PORT=5432
-DB_USERNAME=postgres
+DB_USER=postgres
 DB_PASSWORD=sua_senha
-DB_DATABASE=agua_ouro_preto
-DB_SYNC=true
+DB_NAME=monitor_agua
+JWT_SECRET=seu_jwt_secret_aqui
+PORT=3001
+CORS_ORIGIN=http://localhost:3000
 ```
 
 ### Modelos
@@ -131,47 +137,44 @@ DB_SYNC=true
 - `created_at` - Data de criação
 - `updated_at` - Data de atualização
 
-## API Endpoints
+## 📡 Endpoints da API
 
 ### Autenticação
+- `POST /api/auth/login` - Login de usuário
+- `GET /api/auth/me` - Informações do usuário logado
+- `POST /api/auth/logout` - Logout do usuário
 
-```
-POST /auth/login          # Login
-POST /auth/register       # Registro (admin only)
-GET  /auth/profile        # Perfil do usuário
-POST /auth/validate       # Validar token
-```
-
-### Usuários
-
-```
-GET    /users             # Listar usuários (admin only)
-GET    /users/:id         # Buscar usuário (admin only)
-POST   /users             # Criar usuário (admin only)
-PUT    /users/:id         # Atualizar usuário (admin only)
-DELETE /users/:id         # Deletar usuário (admin only)
-GET    /users/stats       # Estatísticas (admin only)
-```
+### Usuários (Admin apenas)
+- `GET /api/users` - Listar usuários com paginação e filtros
+- `GET /api/users/:id` - Buscar usuário por ID
+- `POST /api/users` - Criar usuário
+- `PUT /api/users/:id` - Atualizar usuário
+- `POST /api/users/:id/activate` - Ativar/desativar usuário
+- `DELETE /api/users/:id` - Remover usuário
 
 ### Status dos Bairros
+- `GET /api/status` - Listar status com paginação e filtros (público)
+- `GET /api/status/summary` - Resumo dos status atuais
+- `GET /api/status/:id` - Buscar status por ID
+- `POST /api/status` - Criar status (autenticado)
+- `PUT /api/status/:id` - Atualizar status (admin)
+- `POST /api/status/:id/resolve` - Marcar status como resolvido (admin)
+- `POST /api/status/:id/unresolve` - Marcar status como não resolvido (admin)
+- `PUT /api/status/:id/coords` - Atualizar coordenadas do bairro (autenticado)
+- `DELETE /api/status/:id` - Remover status (admin)
 
-```
-GET    /status            # Listar status (público)
-GET    /status/:id        # Buscar por ID (público)
-GET    /status/bairro/:nome # Buscar por bairro (público)
-POST   /status            # Criar status (auth)
-PUT    /status/:id        # Atualizar status (auth)
-DELETE /status/:id        # Deletar status (admin only)
-POST   /status/batch      # Atualização em lote (auth)
-GET    /status/stats      # Estatísticas (público)
-```
+### Analytics (Autenticado)
+- `GET /api/analytics/overview` - Visão geral das métricas do sistema
+- `GET /api/analytics/ranking` - Ranking de bairros por incidentes e downtime
+- `GET /api/analytics/timeseries/incidents` - Série temporal de incidentes
 
-### Aplicação
+### Analytics Instantâneo (Autenticado)
+- `GET /api/analytics-instant/overview` - Métricas em tempo real
+- `GET /api/analytics-instant/availability` - Dados de disponibilidade histórica e instantânea
 
-```
-GET    /                  # Informações da API
-GET    /health            # Health check
-```
+### Sistema
+- `GET /api/health` - Health check da aplicação
+- `GET /api` - Informações detalhadas da API
 
 ## Autenticação e Autorização
 

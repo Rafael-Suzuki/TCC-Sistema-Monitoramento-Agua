@@ -1,5 +1,6 @@
-# 🚰 Sistema de Monitoramento de Fornecimento de Água
-**João Monlevade - Minas Gerais**
+# 💧 Sistema de Monitoramento de Água - João Monlevade
+
+Sistema web para monitoramento em tempo real do abastecimento de água nos bairros de João Monlevade - MG. Desenvolvido como Trabalho de Conclusão de Curso (TCC) para auxiliar a população e autoridades no acompanhamento da situação hídrica da cidade.
 
 [![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org/)
@@ -37,7 +38,6 @@
 - **PostgreSQL** - Banco de dados relacional
 - **Sequelize 6.33** - ORM para Node.js
 - **JWT 9.0** - Autenticação via tokens
-- **Passport.js 0.6** - Middleware de autenticação
 - **Bcrypt 5.1** - Hash de senhas
 - **Helmet 7.0** - Segurança HTTP
 - **Joi 17.11** - Validação de dados
@@ -168,17 +168,14 @@ joao-monlevade-water-monitoring/
 │   │   ├── models/            # Modelos do Sequelize
 │   │   ├── middleware/        # Middlewares customizados
 │   │   ├── database/          # Configuração do banco
+│   │   ├── common/            # Utilitários compartilhados
+│   │   ├── interceptors/      # Interceptors de logging e resposta
+│   │   ├── pipes/             # Pipes de validação
 │   │   └── main.js           # Arquivo principal
 │   ├── database/
 │   │   ├── migrations/        # Migrações do banco
-│   │   ├── init.sql          # Script inicial
-│   │   └── create_database.sql # Criação do banco
-│   ├── scripts/               # Scripts de desenvolvimento e testes
-│   │   ├── backend/
-│   │   │   ├── tests/        # Scripts de teste (50+ arquivos)
-│   │   │   └── config/       # Scripts de configuração
-│   │   ├── frontend/         # Testes de integração frontend
-│   │   └── coordinates/      # Scripts de coordenadas geográficas
+│   │   └── models/            # Modelos do banco
+│   ├── *.js                   # Scripts utilitários na raiz
 │   └── package.json
 ├── frontend/                   # Interface Next.js
 │   ├── components/
@@ -211,32 +208,23 @@ Todos os 65 bairros oficiais de João Monlevade possuem:
 ### Sistema de Cores
 - 🔵 **Azul**: Abastecimento normal
 - 🟡 **Amarelo**: Abastecimento intermitente
-- 🔴 **Vermelho**: Sem abastecimento
-- ⚪ **Cinza**: Status desconhecido
+- 🟠 **Laranja**: Abastecimento intermitente devido à manutenção
+- 🔴 **Vermelho**: Falta de água
+- 🔴 **Vermelho Escuro**: Falta de água devido à manutenção programada
+- ⚪ **Cinza**: Sem informações sobre o status atual
 
-## 🧪 Testes e Scripts
+## 🧪 Scripts e Desenvolvimento
 
-### Scripts de Desenvolvimento
-Todos os scripts de teste e desenvolvimento estão organizados na pasta `backend/scripts/`:
+### Scripts Disponíveis
+O projeto possui diversos scripts utilitários na raiz do backend:
 
-#### Testes de Backend (`backend/scripts/backend/tests/`)
-- Scripts de teste de analytics e ranking
-- Verificação de disponibilidade e status
-- Debug e análise de dados
-- Testes de integração
-
-#### Configuração (`backend/scripts/backend/config/`)
-- Scripts de setup e configuração
-- Criação e atualização de dados
-- Configuração de ambiente
-
-#### Testes de Frontend (`backend/scripts/frontend/`)
-- Testes de integração frontend-backend
-- Verificação de componentes do mapa
-
-#### Coordenadas (`backend/scripts/coordinates/`)
-- Geração e verificação de coordenadas
-- Validação de dados geográficos
+- `auto-debug-ranking-final.js` - Debug e análise de ranking
+- `check-neighborhoods.js` - Verificação de bairros
+- `clean-duplicates.js` - Limpeza de dados duplicados
+- `insert-data.js` - Inserção de dados
+- `populate-status-history.js` - Popular histórico de status
+- `remove-maintenance-status.js` - Remover status de manutenção
+- `run-migration.js` - Executar migrações
 
 ### Comandos Principais
 ```bash
@@ -246,36 +234,55 @@ npm run db:setup
 # Executar testes
 npm test
 
-# Verificar coordenadas
-node backend/scripts/coordinates/verify-map-coordinates.js
+# Desenvolvimento com hot reload
+npm run start:dev
 
-# Teste de integração do mapa
-node backend/scripts/frontend/test-map-integration.js
+# Formatação de código
+npm run format
+
+# Linting
+npm run lint
 ```
 
-## 📊 API Endpoints
+## 📡 API Endpoints
 
 ### Autenticação
-- `POST /api/auth/login` - Autenticação de usuários
-- `POST /api/auth/logout` - Logout de usuários
-- `GET /api/auth/profile` - Perfil do usuário autenticado
+- `POST /api/auth/login` - Login de usuário
+- `GET /api/auth/me` - Informações do usuário logado
+- `POST /api/auth/logout` - Logout do usuário
 
 ### Status dos Bairros
-- `GET /api/status` - Lista todos os bairros e seus status atuais
-- `GET /api/status/:id` - Status específico de um bairro
-- `PUT /api/status/:id` - Atualizar status de um bairro (requer autenticação)
-- `GET /api/status/history/:id` - Histórico de status de um bairro
+- `GET /api/status` - Listar status dos bairros (público)
+- `GET /api/status/summary` - Resumo dos status
+- `GET /api/status/:id` - Buscar status específico
+- `POST /api/status` - Criar novo status (autenticado)
+- `PUT /api/status/:id` - Atualizar status (admin)
+- `POST /api/status/:id/resolve` - Marcar como resolvido (admin)
+- `POST /api/status/:id/unresolve` - Marcar como não resolvido (admin)
+- `PUT /api/status/:id/coords` - Atualizar coordenadas (autenticado)
+- `DELETE /api/status/:id` - Remover status (admin)
 
 ### Usuários (Admin)
-- `GET /api/users` - Listar usuários (requer autenticação admin)
-- `POST /api/users` - Criar novo usuário (requer autenticação admin)
-- `PUT /api/users/:id` - Atualizar usuário (requer autenticação admin)
-- `DELETE /api/users/:id` - Remover usuário (requer autenticação admin)
+- `GET /api/users` - Listar usuários
+- `GET /api/users/:id` - Buscar usuário específico
+- `POST /api/users` - Criar usuário
+- `PUT /api/users/:id` - Atualizar usuário
+- `POST /api/users/:id/activate` - Ativar/desativar usuário
+- `DELETE /api/users/:id` - Remover usuário
+
+### Analytics (Autenticado)
+- `GET /api/analytics/overview` - Visão geral das métricas
+- `GET /api/analytics/ranking` - Ranking de bairros por incidentes
+- `GET /api/analytics/timeseries/incidents` - Série temporal de incidentes
+
+### Analytics Instantâneo (Autenticado)
+- `GET /api/analytics-instant/overview` - Métricas em tempo real
+- `GET /api/analytics-instant/availability` - Dados de disponibilidade
 
 ### Sistema
 - `GET /api/health` - Verificação de saúde da API
 - `GET /api/neighborhoods` - Lista todos os bairros com coordenadas
-- `GET /api/analytics` - Estatísticas do sistema (requer autenticação)
+- `GET /api` - Informações da API
 
 ## 🔄 Próximas Versões
 
