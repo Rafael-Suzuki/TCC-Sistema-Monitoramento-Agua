@@ -321,13 +321,13 @@ Este projeto faz parte do TCC (Trabalho de Conclusão de Curso) da UFOP e está 
 
 ### Desenvolvedor Principal
 - **Rafael Suzuki** - Desenvolvimento Full Stack
-- 📧 Email: [seu-email@exemplo.com]
-- 💼 LinkedIn: [seu-linkedin]
+- 📧 Email: rafael.nalisat@gmail.com
+- 💼 LinkedIn: https://www.linkedin.com/in/rafael-suzuki-5629b027b/
 
 ### Orientação Acadêmica
 - **UFOP** - Universidade Federal de Ouro Preto
 - **Curso**: Engenharia de Computação
-- **Período**: 2024
+- **Período**: 2025
 
 ## 📊 Status do Projeto
 
@@ -337,19 +337,6 @@ Este projeto faz parte do TCC (Trabalho de Conclusão de Curso) da UFOP e está 
 - ✅ **Autenticação**: Sistema JWT implementado
 - ✅ **Mapas**: Integração Leaflet funcionando
 - 🔄 **Testes**: Em desenvolvimento
-- 📱 **Mobile**: Planejado para v1.3
-
-## 📞 Suporte
-
-Para dúvidas, sugestões ou reportar problemas:
-
-- 🐛 **Issues**: [GitHub Issues](link-para-issues)
-- 📧 **Email**: [seu-email@exemplo.com]
-- 📚 **Documentação**: Consulte este README
-
-## 📄 Licença
-
-Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICENSE) para detalhes.
 
 **Desenvolvido para fins acadêmicos como parte do TCC da UFOP.**
 
