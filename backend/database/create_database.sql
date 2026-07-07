@@ -26,5 +26,5 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- Verificar se o banco foi criado corretamente
 SELECT current_database(), current_user, version();
 
-PRINT 'Banco de dados monitor_agua criado com sucesso!';
-PRINT 'Execute o script de inicialização das tabelas em seguida.';
+SELECT 'Banco de dados monitor_agua criado com sucesso!' AS message;
+SELECT 'Execute o script de inicializacao das tabelas em seguida.' AS message;

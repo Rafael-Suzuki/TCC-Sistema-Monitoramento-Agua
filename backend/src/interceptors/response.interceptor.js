@@ -24,15 +24,25 @@ function responseInterceptor(options = {}) {
     // Salvar métodos originais
     const originalJson = res.json;
     const originalSend = res.send;
+    let isSendingJson = false;
 
     // Override do método json
     res.json = function(data) {
       const formattedResponse = formatResponse(data, res.statusCode, req);
-      return originalJson.call(this, formattedResponse);
+      isSendingJson = true;
+      try {
+        return originalJson.call(this, formattedResponse);
+      } finally {
+        isSendingJson = false;
+      }
     };
 
     // Override do método send
     res.send = function(data) {
+      if (isSendingJson) {
+        return originalSend.call(this, data);
+      }
+
       // Se já é um objeto, usar json
       if (typeof data === 'object' && data !== null) {
         return res.json(data);

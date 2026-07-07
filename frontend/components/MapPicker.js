@@ -24,19 +24,25 @@ const Marker = dynamic(
  * Componente para seleção de coordenadas no mapa
  * Permite arrastar marcador ou clicar no mapa para definir posição
  */
-const MapPicker = ({ initialLatLng = null, onPick }) => {
+const MapPicker = ({ initialLatLng = null, onPick, disabled = false }) => {
   // Centro padrão em João Monlevade-MG
   const defaultCenter = [-19.8108, -43.1756];
   const [position, setPosition] = useState(initialLatLng || defaultCenter);
   const [inputLat, setInputLat] = useState(initialLatLng ? initialLatLng[0].toString() : '');
   const [inputLng, setInputLng] = useState(initialLatLng ? initialLatLng[1].toString() : '');
-  const [customIcon, setCustomIcon] = useState(null);
   const markerRef = useRef(null);
 
-  // Carregar ícone customizado quando o componente montar
   useEffect(() => {
-    createDraggableIcon().then(icon => setCustomIcon(icon));
-  }, []);
+    if (initialLatLng && initialLatLng.length === 2) {
+      setPosition(initialLatLng);
+      setInputLat(initialLatLng[0].toString());
+      setInputLng(initialLatLng[1].toString());
+    } else {
+      setPosition(defaultCenter);
+      setInputLat('');
+      setInputLng('');
+    }
+  }, [initialLatLng]);
 
   // Componente interno para capturar eventos do mapa
   const MapEvents = dynamic(
@@ -89,28 +95,14 @@ const MapPicker = ({ initialLatLng = null, onPick }) => {
 
   // Usar coordenadas selecionadas
   const handleUseCoordenates = () => {
-    if (isValidCoordinates() && onPick) {
+    if (!disabled && isValidCoordinates() && onPick) {
       onPick(parseFloat(inputLat), parseFloat(inputLng));
     }
   };
 
-  // Criar ícone customizado para o marcador
-  const createDraggableIcon = async () => {
-    if (typeof window !== 'undefined') {
-      const L = await import('leaflet');
-      return new L.default.DivIcon({
-        className: 'custom-draggable-marker',
-        html: `<div style="background-color: #ef4444; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.4); cursor: move;"></div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
-      });
-    }
-    return null;
-  };
-
   // Atualizar posição quando marcador for arrastado
-  const handleMarkerDrag = () => {
-    const marker = markerRef.current;
+  const handleMarkerDrag = (event) => {
+    const marker = event?.target;
     if (marker) {
       const { lat, lng } = marker.getLatLng();
       setPosition([lat, lng]);
@@ -136,7 +128,6 @@ const MapPicker = ({ initialLatLng = null, onPick }) => {
           <Marker
             position={position}
             draggable={true}
-            icon={customIcon}
             ref={markerRef}
             eventHandlers={{
               dragend: handleMarkerDrag,
@@ -200,14 +191,14 @@ const MapPicker = ({ initialLatLng = null, onPick }) => {
       <div className="flex justify-end">
         <button
           onClick={handleUseCoordenates}
-          disabled={!isValidCoordinates()}
+          disabled={disabled || !isValidCoordinates()}
           className={`px-4 py-2 rounded-md font-medium ${
-            isValidCoordinates()
+            !disabled && isValidCoordinates()
               ? 'bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500'
               : 'bg-gray-300 text-gray-500 cursor-not-allowed'
           }`}
         >
-          Usar estas coordenadas
+          {disabled ? 'Salvando...' : 'Usar estas coordenadas'}
         </button>
       </div>
     </div>

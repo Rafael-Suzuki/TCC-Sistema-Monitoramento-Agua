@@ -54,7 +54,7 @@ class StatusService {
     // Buscar status
     const statusList = await this.neighborhoodStatusModel.findAll({
       where: whereClause,
-      order: [['bairro', 'ASC']],
+      order: [['updatedAt', 'DESC'], ['bairro', 'ASC']],
     });
 
     return statusList.map(item => item.toJSON());
@@ -134,7 +134,7 @@ class StatusService {
     // Criar o status
     const newStatus = await this.neighborhoodStatusModel.create({
       bairro,
-      status: status || 'sem_info',
+      status: status || 'sem_informacao',
     });
 
     return newStatus.toJSON();
@@ -221,10 +221,10 @@ class StatusService {
     // Organizar contadores por status
     const stats = {
       total: totalNeighborhoods,
-      ok: 0,
-      manutencao: 0,
-      desabastecido: 0,
-      sem_info: 0,
+      normal: 0,
+      intermitente: 0,
+      falta: 0,
+      sem_informacao: 0,
     };
 
     statusCounts.forEach(item => {
@@ -293,7 +293,7 @@ class StatusService {
   async findByStatus(status) {
     const neighborhoods = await this.neighborhoodStatusModel.findAll({
       where: { status },
-      order: [['bairro', 'ASC']],
+      order: [['updatedAt', 'DESC'], ['bairro', 'ASC']],
     });
 
     return neighborhoods.map(item => item.toJSON());

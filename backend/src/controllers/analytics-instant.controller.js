@@ -1,12 +1,12 @@
 const express = require('express');
 const Joi = require('joi');
 const { validateQuery } = require('../pipes/validation.pipe');
-const { requireAuth } = require('../middleware/jwt.auth');
+const { requireAuth, requireOperator } = require('../middleware/jwt.auth');
 const { database } = require('../database/database');
 
 /**
  * Controller de Analytics Instantâneo - Express Router
- * Gerencia operações de análise de dados em tempo real
+ * Gerencia operações de análise de dados do status atual
  */
 const router = express.Router();
 
@@ -20,10 +20,10 @@ const periodSchema = Joi.object({
 
 /**
  * GET /api/analytics-instant/overview
- * Retorna visão geral das métricas do sistema em tempo real
+ * Retorna visão geral das métricas do status atual do sistema
  */
 router.get('/overview',
-  requireAuth,
+  requireAuth, requireOperator,
   validateQuery(periodSchema),
   async (req, res) => {
     try {
@@ -89,7 +89,7 @@ router.get('/overview',
  * Retorna apenas os dados de disponibilidade (histórica e instantânea)
  */
 router.get('/availability',
-  requireAuth,
+  requireAuth, requireOperator,
   validateQuery(periodSchema),
   async (req, res) => {
     try {

@@ -3,7 +3,7 @@ const Joi = require('joi');
 const { validateBody, validateParams, validateQuery, projectSchemas, commonSchemas } = require('../pipes/validation.pipe');
 const { database } = require('../database/database');
 const { createNeighborhoodStatusModel } = require('../models/neighborhood-status.model');
-const { requireAuth, requireAdmin } = require('../middleware/jwt.auth');
+const { requireAuth, requireOperator } = require('../middleware/jwt.auth');
 
 /**
  * Controller de status dos bairros - Express Router
@@ -34,8 +34,9 @@ function initializeStatusModel() {
  */
 router.get('/', 
   validateQuery(Joi.object({
-    ...commonSchemas.pagination.describe(),
-    ...commonSchemas.search.describe(),
+    ...commonSchemas.paginationFields,
+    ...commonSchemas.searchFields,
+    sortBy: Joi.string().valid('bairro', 'status', 'createdAt', 'updatedAt').default('updatedAt'),
     status: Joi.string().valid('normal', 'intermitente', 'falta', 'sem_informacao').optional(),
     priority: Joi.string().valid('baixa', 'media', 'alta', 'critica'),
     isResolved: Joi.boolean(),
@@ -50,7 +51,7 @@ router.get('/',
         const mockStatuses = [
           {
             id: '550e8400-e29b-41d4-a716-446655440001',
-            neighborhood: 'Centro',
+            bairro: 'Centro',
             status: 'normal',
             description: 'Abastecimento funcionando normalmente',
             priority: 'baixa',
@@ -63,7 +64,7 @@ router.get('/',
           },
           {
             id: '550e8400-e29b-41d4-a716-446655440002',
-            neighborhood: 'Vila Operária',
+            bairro: 'Vila Operária',
             status: 'intermitente',
             description: 'Abastecimento irregular nas últimas 24h',
             priority: 'media',
@@ -76,7 +77,7 @@ router.get('/',
           },
           {
             id: '550e8400-e29b-41d4-a716-446655440003',
-            neighborhood: 'Bairro São José',
+            bairro: 'Bairro São José',
             status: 'falta',
             description: 'Falta total de água devido a rompimento na rede',
             priority: 'critica',
@@ -89,13 +90,13 @@ router.get('/',
           },
           {
             id: '550e8400-e29b-41d4-a716-446655440004',
-            neighborhood: 'Jardim Alvorada',
-            status: 'intermitente_manutencao',
-            description: 'Manutenção programada na estação de tratamento',
-            priority: 'alta',
+            bairro: 'Jardim Alvorada',
+            status: 'sem_informacao',
+            description: 'Sem informação atualizada sobre o abastecimento',
+            priority: 'baixa',
             isResolved: false,
             reportedBy: '550e8400-e29b-41d4-a716-446655440001',
-            estimatedRepairTime: '2024-01-19T12:00:00Z',
+            estimatedRepairTime: null,
             resolvedAt: null,
             createdAt: '2024-01-18T06:00:00Z',
             updatedAt: '2024-01-18T06:00:00Z',
@@ -108,13 +109,13 @@ router.get('/',
         // Aplicar filtros
         if (q) {
           filteredStatuses = filteredStatuses.filter(item => 
-            item.neighborhood.toLowerCase().includes(q.toLowerCase()) ||
+            item.bairro.toLowerCase().includes(q.toLowerCase()) ||
             item.description.toLowerCase().includes(q.toLowerCase())
           );
         }
         if (neighborhood) {
           filteredStatuses = filteredStatuses.filter(item => 
-            item.neighborhood.toLowerCase().includes(neighborhood.toLowerCase())
+            item.bairro.toLowerCase().includes(neighborhood.toLowerCase())
           );
         }
         if (status) {
@@ -141,7 +142,8 @@ router.get('/',
       }
 
       // Lógica real com banco de dados
-      const { page = 1, limit = 1000, q, status, priority, isResolved, neighborhood, sort = 'desc', sortBy = 'createdAt' } = req.query;
+      const { page = 1, limit = 1000, q, status, priority, isResolved, neighborhood, sort = 'desc', sortBy = 'updatedAt' } = req.query;
+      const direction = sort.toUpperCase();
       
       const whereClause = {};
       if (status) whereClause.status = status;
@@ -162,7 +164,9 @@ router.get('/',
         where: whereClause,
         limit: parseInt(limit),
         offset: (page - 1) * limit,
-        order: [[sortBy, sort.toUpperCase()]],
+        order: sortBy === 'bairro'
+          ? [['bairro', direction]]
+          : [[sortBy, direction], ['bairro', 'ASC']],
       });
 
       res.paginated(statuses.rows, {
@@ -188,15 +192,15 @@ router.get('/summary', async (req, res) => {
 
     // Se banco estiver desabilitado, retornar dados mock
     if (!NeighborhoodStatus) {
-      const mockSummary = {
-        normal: 15,
-        intermitente: 3,
-        sem_agua: 1,
-        manutencao: 2,
-        total: 21,
-        unresolved: 6,
-        critical: 1,
-      };
+        const mockSummary = {
+          normal: 1,
+          intermitente: 1,
+          falta: 1,
+          sem_informacao: 1,
+          total: 4,
+          unresolved: 3,
+          critical: 1,
+        };
       return res.success(mockSummary, 'Resumo dos status');
     }
 
@@ -238,7 +242,7 @@ router.get('/:id',
       if (!NeighborhoodStatus) {
         const mockStatus = {
           id,
-          neighborhood: 'Bairro Mock',
+          bairro: 'Bairro Mock',
           status: 'normal',
           description: 'Status mock para demonstração',
           priority: 'media',
@@ -280,7 +284,7 @@ router.get('/:id',
  * Cria um novo relatório de status
  */
 router.post('/',
-  requireAuth, // Middleware de autenticação
+  requireAuth, requireOperator, // Middleware de autenticação
   validateBody(projectSchemas.createNeighborhoodStatus),
   async (req, res) => {
     try {
@@ -292,7 +296,7 @@ router.post('/',
       if (!NeighborhoodStatus) {
         const mockStatus = {
           id: '550e8400-e29b-41d4-a716-' + Date.now(),
-          neighborhood,
+          bairro,
           status,
           description,
           priority: priority || 'media',
@@ -334,7 +338,7 @@ router.post('/',
  * Atualiza um status existente
  */
 router.put('/:id',
-  requireAuth, requireAdmin, // Middleware de autenticação e autorização
+  requireAuth, requireOperator, // Middleware de autenticação e autorização
   validateParams(commonSchemas.integerParam),
   validateBody(projectSchemas.updateNeighborhoodStatus),
   async (req, res) => {
@@ -396,7 +400,7 @@ router.put('/:id',
  * Marca um status como resolvido
  */
 router.post('/:id/resolve',
-  requireAuth, requireAdmin, // Middleware de autenticação e autorização
+  requireAuth, requireOperator, // Middleware de autenticação e autorização
   validateParams(commonSchemas.integerParam),
   async (req, res) => {
     try {
@@ -427,7 +431,7 @@ router.post('/:id/resolve',
  * Marca um status como não resolvido
  */
 router.post('/:id/unresolve',
-  requireAuth, requireAdmin, // Middleware de autenticação e autorização
+  requireAuth, requireOperator, // Middleware de autenticação e autorização
   validateParams(commonSchemas.integerParam),
   async (req, res) => {
     try {
@@ -458,7 +462,7 @@ router.post('/:id/unresolve',
  * Atualiza coordenadas de um bairro (apenas operadores e administradores)
  */
 router.put('/:id/coords',
-  requireAuth, // Middleware de autenticação
+  requireAuth, requireOperator, // Middleware de autenticação
   validateParams(commonSchemas.integerParam),
   validateBody(Joi.object({
     latitude: Joi.number().min(-90).max(90).required()
@@ -531,7 +535,7 @@ router.put('/:id/coords',
  * Remove um status
  */
 router.delete('/:id',
-  requireAuth, requireAdmin, // Middleware de autenticação e autorização
+  requireAuth, requireOperator, // Middleware de autenticação e autorização
   validateParams(commonSchemas.integerParam),
   async (req, res) => {
     try {

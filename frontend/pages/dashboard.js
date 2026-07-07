@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import axios from 'axios';
 import Cookies from 'js-cookie';
-import { 
+import {
   PlusIcon, 
   PencilIcon, 
   TrashIcon, 
@@ -20,6 +20,29 @@ import {
   ClockIcon
 } from '@heroicons/react/24/outline';
 import MapPicker from '../components/MapPicker';
+
+const getApiPayload = (response) => {
+  const payload = response?.data;
+  if (typeof payload?.data === 'string') {
+    return JSON.parse(payload.data);
+  }
+  return payload;
+};
+
+const getApiData = (response) => {
+  const payload = getApiPayload(response);
+  return payload?.data ?? payload;
+};
+
+const getStoredToken = () => Cookies.get('token') || localStorage.getItem('token');
+
+const getApiErrorMessage = (error) => {
+  const data = error.response?.data;
+  const validationError = data?.validationErrors?.[0]?.errors?.[0]?.message;
+  return validationError || data?.message || error.message || 'Erro inesperado';
+};
+
+const STATUS_REFRESH_INTERVAL_MS = 30000;
 
 export default function Dashboard() {
   const [neighborhoods, setNeighborhoods] = useState([]);
@@ -46,10 +69,14 @@ export default function Dashboard() {
   const [editingNeighborhood, setEditingNeighborhood] = useState(null);
   const [editingUser, setEditingUser] = useState(null);
   const [editingCoords, setEditingCoords] = useState(null);
+  const [savingCoords, setSavingCoords] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(20);
   const [searchTerm, setSearchTerm] = useState('');
+  const isMountedRef = useRef(false);
+  const isFetchingNeighborhoodsRef = useRef(false);
+  const neighborhoodsRequestIdRef = useRef(0);
   const [formData, setFormData] = useState({
     bairro: '',
     status: 'sem_informacao'
@@ -61,6 +88,13 @@ export default function Dashboard() {
     role: 'operator'
   });
   const router = useRouter();
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  const canOperateSystem = ['admin', 'operator'].includes(user?.role);
+  const canEditCoordinates = canOperateSystem;
+  const canManageNeighborhoods = canOperateSystem;
+  const canViewAnalytics = canOperateSystem;
+  const canViewUsers = canOperateSystem;
+  const canManageUsers = user?.role === 'admin';
 
   // Filtrar e paginar bairros
   const filteredNeighborhoods = neighborhoods.filter(neighborhood =>
@@ -82,23 +116,53 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     checkAuth();
     fetchNeighborhoods();
+
+    const refreshVisiblePage = () => {
+      if (document.visibilityState === 'visible') {
+        fetchNeighborhoods();
+      }
+    };
+
+    const intervalId = window.setInterval(refreshVisiblePage, STATUS_REFRESH_INTERVAL_MS);
+    document.addEventListener('visibilitychange', refreshVisiblePage);
+
+    return () => {
+      isMountedRef.current = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshVisiblePage);
+    };
   }, []);
 
   useEffect(() => {
-    if (user?.role === 'admin') {
+    if (canViewUsers) {
       fetchUsers();
+    }
+
+    if (canViewAnalytics) {
       fetchAnalyticsData(); // Carregar dados de analytics inicialmente
     }
-  }, [user]);
+  }, [user, canViewUsers, canViewAnalytics]);
 
   // Carregar dados de análise quando a aba analytics for ativada
   useEffect(() => {
-    if (activeTab === 'analytics' && user?.role === 'admin') {
+    if (activeTab === 'analytics' && canViewAnalytics) {
       fetchAnalyticsData();
     }
-  }, [activeTab, user]);
+  }, [activeTab, canViewAnalytics]);
+
+  useEffect(() => {
+    const isCurrentTabAllowed =
+      activeTab === 'neighborhoods' ||
+      (activeTab === 'users' && canViewUsers) ||
+      (activeTab === 'analytics' && canViewAnalytics);
+
+    if (!isCurrentTabAllowed) {
+      setActiveTab('neighborhoods');
+    }
+  }, [activeTab, canViewUsers, canViewAnalytics]);
 
   const checkAuth = async () => {
     try {
@@ -108,13 +172,11 @@ export default function Dashboard() {
         return;
       }
 
-      const response = await axios.get('http://localhost:3001/api/auth/me', {
+      const response = await axios.get(`${apiUrl}/auth/me`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      // Parse the nested JSON data from /api/auth/me
-      const userData = JSON.parse(response.data.data);
-      setUser(userData.data);
+      setUser(getApiData(response));
     } catch (error) {
       console.error('Erro na autenticação:', error);
       Cookies.remove('token');
@@ -123,39 +185,52 @@ export default function Dashboard() {
     }
   };
 
-  const fetchNeighborhoods = async () => {
+  const fetchNeighborhoods = async ({ resetPage = false, force = false } = {}) => {
+    if (isFetchingNeighborhoodsRef.current && !force) {
+      return;
+    }
+
+    const requestId = neighborhoodsRequestIdRef.current + 1;
+    neighborhoodsRequestIdRef.current = requestId;
+    isFetchingNeighborhoodsRef.current = true;
+
     try {
-      const response = await axios.get('http://localhost:3001/api/status');
+      const response = await axios.get(`${apiUrl}/status?limit=1000&sortBy=updatedAt&sort=desc`);
       
-      // Parse the nested JSON data
-      const parsedData = JSON.parse(response.data.data);
+      const payload = getApiPayload(response);
+      const neighborhoods = Array.isArray(payload?.data) ? payload.data : [];
       
-      const neighborhoods = parsedData.data || [];
-      const pagination = parsedData.pagination || {};
-      
-      setNeighborhoods(Array.isArray(neighborhoods) ? neighborhoods : []);
-      if (pagination.page) {
-        setCurrentPage(pagination.page);
+      if (isMountedRef.current && requestId === neighborhoodsRequestIdRef.current) {
+        setNeighborhoods(Array.isArray(neighborhoods) ? neighborhoods : []);
+
+        if (resetPage) {
+          setCurrentPage(1);
+        }
       }
     } catch (error) {
       console.error('Erro ao buscar bairros:', error);
-      setNeighborhoods([]);
     } finally {
-      setLoading(false);
+      if (requestId === neighborhoodsRequestIdRef.current) {
+        isFetchingNeighborhoodsRef.current = false;
+      }
+
+      if (isMountedRef.current && requestId === neighborhoodsRequestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   const fetchUsers = async () => {
     try {
       const token = Cookies.get('token');
-      const response = await axios.get('http://localhost:3001/api/users', {
+      const response = await axios.get(`${apiUrl}/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       console.log('Resposta da API de usuários:', response.data);
       
       // Parse the nested JSON data from /api/users
-      const usersData = JSON.parse(response.data.data);
-      setUsers(usersData.data || []);
+      const usersData = getApiData(response);
+      setUsers(Array.isArray(usersData) ? usersData : []);
     } catch (error) {
       console.error('Erro ao buscar usuários:', error);
       setUsers([]);
@@ -193,26 +268,25 @@ export default function Dashboard() {
       
       // Buscar dados em paralelo
       const [overviewRes, rankingRes, timeseriesRes] = await Promise.all([
-        axios.get(`http://localhost:3001/api/analytics/overview?from=${fromISO}&to=${toISO}`, {
+        axios.get(`${apiUrl}/analytics/overview?from=${fromISO}&to=${toISO}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get(`http://localhost:3001/api/analytics/ranking?from=${fromISO}&to=${toISO}`, {
+        axios.get(`${apiUrl}/analytics/ranking?from=${fromISO}&to=${toISO}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get(`http://localhost:3001/api/analytics/timeseries/incidents?from=${fromISO}&to=${toISO}&granularity=day`, {
+        axios.get(`${apiUrl}/analytics/timeseries/incidents?from=${fromISO}&to=${toISO}&granularity=day`, {
           headers: { Authorization: `Bearer ${token}` }
         })
       ]);
       
-      // O backend retorna dados com duplo encapsulamento: response.data.data contém uma string JSON
-      const overviewData = JSON.parse(overviewRes.data.data);
-      const rankingData = JSON.parse(rankingRes.data.data);
-      const timeseriesData = JSON.parse(timeseriesRes.data.data);
+      const overviewData = getApiData(overviewRes);
+      const rankingData = getApiData(rankingRes);
+      const timeseriesData = getApiData(timeseriesRes);
       
       setAnalyticsData({
-        overview: overviewData.data,
-        ranking: rankingData.data,
-        timeseries: timeseriesData.data
+        overview: overviewData,
+        ranking: rankingData,
+        timeseries: timeseriesData
       });
     } catch (error) {
       console.error('Erro ao buscar dados de análise:', error);
@@ -238,11 +312,11 @@ export default function Dashboard() {
       const token = Cookies.get('token');
       
       if (editingNeighborhood) {
-        await axios.put(`http://localhost:3001/api/status/${editingNeighborhood.id}`, formData, {
+        await axios.put(`${apiUrl}/status/${editingNeighborhood.id}`, formData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } else {
-        await axios.post('http://localhost:3001/api/status', formData, {
+        await axios.post(`${apiUrl}/status`, formData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       }
@@ -250,7 +324,7 @@ export default function Dashboard() {
       setShowModal(false);
       setEditingNeighborhood(null);
       setFormData({ bairro: '', status: 'sem_informacao' });
-      fetchNeighborhoods();
+      await fetchNeighborhoods({ resetPage: true, force: true });
     } catch (error) {
       console.error('Erro ao salvar:', error);
       alert('Erro ao salvar dados');
@@ -267,11 +341,11 @@ export default function Dashboard() {
         if (!updateData.password) {
           delete updateData.password;
         }
-        await axios.put(`http://localhost:3001/api/users/${editingUser.id}`, updateData, {
+        await axios.put(`${apiUrl}/users/${editingUser.id}`, updateData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } else {
-        await axios.post('http://localhost:3001/api/users', userFormData, {
+        await axios.post(`${apiUrl}/users`, userFormData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       }
@@ -298,16 +372,33 @@ export default function Dashboard() {
 
   // Função para editar coordenadas
   const handleEditCoords = (neighborhood) => {
+    if (!canEditCoordinates) {
+      alert('Apenas administradores e operadores podem atualizar coordenadas.');
+      return;
+    }
+
     setEditingCoords(neighborhood);
     setShowCoordsModal(true);
   };
 
   // Função para atualizar coordenadas
   const handleUpdateCoords = async (latitude, longitude) => {
+    if (!editingCoords || savingCoords) return;
+
+    if (!canEditCoordinates) {
+      alert('Apenas administradores e operadores podem atualizar coordenadas.');
+      return;
+    }
+
     try {
-      const token = Cookies.get('token');
+      setSavingCoords(true);
+      const token = getStoredToken();
+
+      if (!token) {
+        throw new Error('Sessao expirada. Faca login novamente.');
+      }
       await axios.put(
-        `http://localhost:3001/api/status/${editingCoords.id}/coords`,
+        `${apiUrl}/status/${editingCoords.id}/coords`,
         { latitude, longitude },
         {
           headers: {
@@ -318,7 +409,7 @@ export default function Dashboard() {
       );
       
       // Atualizar a lista de bairros
-      await fetchNeighborhoods();
+      await fetchNeighborhoods({ resetPage: true, force: true });
       
       // Fechar modal
       setShowCoordsModal(false);
@@ -327,14 +418,16 @@ export default function Dashboard() {
       alert('Coordenadas atualizadas com sucesso!');
     } catch (error) {
       console.error('Erro ao atualizar coordenadas:', error);
-      alert('Erro ao atualizar coordenadas: ' + (error.response?.data?.message || error.message));
+      alert('Erro ao atualizar coordenadas: ' + getApiErrorMessage(error));
+    } finally {
+      setSavingCoords(false);
     }
   };
 
   const handleUserEdit = (user) => {
     setEditingUser(user);
     setUserFormData({
-      name: user.nome,
+      name: user.nome || user.name || '',
       email: user.email,
       password: '',
       role: user.role
@@ -346,10 +439,10 @@ export default function Dashboard() {
     if (confirm('Tem certeza que deseja excluir este bairro?')) {
       try {
         const token = Cookies.get('token');
-        await axios.delete(`http://localhost:3001/api/status/${id}`, {
+        await axios.delete(`${apiUrl}/status/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        fetchNeighborhoods();
+        await fetchNeighborhoods({ force: true });
       } catch (error) {
         console.error('Erro ao excluir:', error);
         alert('Erro ao excluir bairro');
@@ -360,7 +453,7 @@ export default function Dashboard() {
   const handleUserDelete = async (id) => {
     try {
       const token = Cookies.get('token');
-      await axios.delete(`http://localhost:3001/api/users/${id}`, {
+      await axios.delete(`${apiUrl}/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
@@ -421,7 +514,7 @@ export default function Dashboard() {
                 <HomeIcon className="h-8 w-8 text-blue-600 mr-3" />
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-                  <p className="text-sm text-gray-600">Olá, {user?.nome}</p>
+                  <p className="text-sm text-gray-600">Olá, {user?.nome || user?.name}</p>
                 </div>
               </div>
               
@@ -455,35 +548,35 @@ export default function Dashboard() {
                   }`}
                 >
                   <HomeIcon className="h-5 w-5 inline mr-2" />
-                  Gerenciar Bairros
+                  {canManageNeighborhoods ? 'Gerenciar Bairros' : 'Bairros'}
                 </button>
                 
-                {user?.role === 'admin' && (
-                  <>
-                    <button
-                      onClick={() => setActiveTab('users')}
-                      className={`py-2 px-1 border-b-2 font-medium text-sm ${
-                        activeTab === 'users'
-                          ? 'border-blue-500 text-blue-600'
-                          : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                      }`}
-                    >
-                      <UsersIcon className="h-5 w-5 inline mr-2" />
-                      Gerenciar Usuários
-                    </button>
-                    
-                    <button
-                      onClick={() => setActiveTab('analytics')}
-                      className={`py-2 px-1 border-b-2 font-medium text-sm ${
-                        activeTab === 'analytics'
-                          ? 'border-blue-500 text-blue-600'
-                          : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                      }`}
-                    >
-                      <ChartBarIcon className="h-5 w-5 inline mr-2" />
-                      Análises
-                    </button>
-                  </>
+                {canViewUsers && (
+                  <button
+                    onClick={() => setActiveTab('users')}
+                    className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                      activeTab === 'users'
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    <UsersIcon className="h-5 w-5 inline mr-2" />
+                    {canManageUsers ? 'Gerenciar Usuários' : 'Usuários'}
+                  </button>
+                )}
+
+                {canViewAnalytics && (
+                  <button
+                    onClick={() => setActiveTab('analytics')}
+                    className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                      activeTab === 'analytics'
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    <ChartBarIcon className="h-5 w-5 inline mr-2" />
+                    Análises
+                  </button>
                 )}
               </nav>
             </div>
@@ -495,17 +588,19 @@ export default function Dashboard() {
             <div className="px-4 py-6 sm:px-0">
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-lg font-medium text-gray-900">Status dos Bairros</h2>
-                <button
-                  onClick={() => {
-                    setEditingNeighborhood(null);
-                    setFormData({ bairro: '', status: 'sem_informacao' });
-                    setShowModal(true);
-                  }}
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-                >
-                  <PlusIcon className="h-4 w-4 mr-2" />
-                  Adicionar Bairro
-                </button>
+                {canManageNeighborhoods && (
+                  <button
+                    onClick={() => {
+                      setEditingNeighborhood(null);
+                      setFormData({ bairro: '', status: 'sem_informacao' });
+                      setShowModal(true);
+                    }}
+                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+                  >
+                    <PlusIcon className="h-4 w-4 mr-2" />
+                    Adicionar Bairro
+                  </button>
+                )}
               </div>
 
               {/* Search and Info */}
@@ -555,27 +650,33 @@ export default function Dashboard() {
                           </div>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <button
-                            onClick={() => handleEdit(neighborhood)}
-                            className="text-blue-600 hover:text-blue-900"
-                            title="Editar bairro"
-                          >
-                            <PencilIcon className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => handleEditCoords(neighborhood)}
-                            className="text-green-600 hover:text-green-900"
-                            title="Editar coordenadas"
-                          >
-                            <MapPinIcon className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(neighborhood.id)}
-                            className="text-red-600 hover:text-red-900"
-                            title="Excluir bairro"
-                          >
-                            <TrashIcon className="h-4 w-4" />
-                          </button>
+                          {canManageNeighborhoods && (
+                            <button
+                              onClick={() => handleEdit(neighborhood)}
+                              className="text-blue-600 hover:text-blue-900"
+                              title="Editar bairro"
+                            >
+                              <PencilIcon className="h-4 w-4" />
+                            </button>
+                          )}
+                          {canEditCoordinates && (
+                            <button
+                              onClick={() => handleEditCoords(neighborhood)}
+                              className="text-green-600 hover:text-green-900"
+                              title="Editar coordenadas"
+                            >
+                              <MapPinIcon className="h-4 w-4" />
+                            </button>
+                          )}
+                          {canManageNeighborhoods && (
+                            <button
+                              onClick={() => handleDelete(neighborhood.id)}
+                              className="text-red-600 hover:text-red-900"
+                              title="Excluir bairro"
+                            >
+                              <TrashIcon className="h-4 w-4" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </li>
@@ -665,21 +766,25 @@ export default function Dashboard() {
             </div>
           )}
 
-          {activeTab === 'users' && user?.role === 'admin' && (
+          {activeTab === 'users' && canViewUsers && (
             <div className="px-4 py-6 sm:px-0">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-lg font-medium text-gray-900">Gerenciar Usuários</h2>
-                <button
-                   onClick={() => {
-                     setEditingUser(null);
-                     setUserFormData({ nome: '', email: '', senha: '', role: 'user' });
-                     setShowUserModal(true);
-                   }}
-                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-                 >
-                   <PlusIcon className="h-4 w-4 mr-2" />
-                   Adicionar Usuário
-                 </button>
+                <h2 className="text-lg font-medium text-gray-900">
+                  {canManageUsers ? 'Gerenciar Usuários' : 'Usuários do Sistema'}
+                </h2>
+                {canManageUsers && (
+                  <button
+                     onClick={() => {
+                       setEditingUser(null);
+                       setUserFormData({ name: '', email: '', password: '', role: 'user' });
+                       setShowUserModal(true);
+                     }}
+                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+                   >
+                     <PlusIcon className="h-4 w-4 mr-2" />
+                     Adicionar Usuário
+                   </button>
+                )}
               </div>
 
               <div className="bg-white shadow overflow-hidden sm:rounded-md">
@@ -690,40 +795,46 @@ export default function Dashboard() {
                         <div className="flex items-center">
                           <div className="flex-shrink-0">
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                              user.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'
+                              user.role === 'admin' ? 'bg-purple-100 text-purple-800' :
+                              user.role === 'operator' ? 'bg-blue-100 text-blue-800' :
+                              'bg-gray-100 text-gray-800'
                             }`}>
-                              {user.role === 'admin' ? 'Administrador' : 'Usuário'}
+                              {user.role === 'admin' ? 'Administrador' :
+                               user.role === 'operator' ? 'Operador' :
+                               'Usuário'}
                             </span>
                           </div>
                           <div className="ml-4">
                             <div className="text-sm font-medium text-gray-900">
-                              {user.nome}
+                              {user.nome || user.name}
                             </div>
                             <div className="text-sm text-gray-500">
                               {user.email}
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <button
-                            onClick={() => handleUserEdit(user)}
-                            className="text-blue-600 hover:text-blue-900 p-1"
-                            title="Editar usuário"
-                          >
-                            <PencilIcon className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (window.confirm(`Tem certeza que deseja deletar o usuário ${user.nome}?`)) {
-                                handleUserDelete(user.id);
-                              }
-                            }}
-                            className="bg-red-500 hover:bg-red-700 text-white px-2 py-1 rounded text-xs font-medium"
-                            title="Deletar usuário"
-                          >
-                            Deletar
-                          </button>
-                        </div>
+                        {canManageUsers && (
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => handleUserEdit(user)}
+                              className="text-blue-600 hover:text-blue-900 p-1"
+                              title="Editar usuário"
+                            >
+                              <PencilIcon className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (window.confirm(`Tem certeza que deseja deletar o usuário ${user.nome || user.name}?`)) {
+                                  handleUserDelete(user.id);
+                                }
+                              }}
+                              className="bg-red-500 hover:bg-red-700 text-white px-2 py-1 rounded text-xs font-medium"
+                              title="Deletar usuário"
+                            >
+                              Deletar
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </li>
                   ))}
@@ -732,7 +843,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {activeTab === 'analytics' && user?.role === 'admin' && (
+          {activeTab === 'analytics' && canViewAnalytics && (
             <div className="px-4 py-6 sm:px-0">
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
@@ -1064,7 +1175,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {showUserModal && (
+        {showUserModal && canManageUsers && (
           <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
             <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
               <div className="mt-3">
@@ -1131,6 +1242,7 @@ export default function Dashboard() {
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="user">Usuário</option>
+                      <option value="operator">Operador</option>
                       <option value="admin">Administrador</option>
                     </select>
                   </div>
@@ -1140,7 +1252,7 @@ export default function Dashboard() {
                       onClick={() => {
                         setShowUserModal(false);
                         setEditingUser(null);
-                        setUserFormData({ nome: '', email: '', senha: '', role: 'user' });
+                        setUserFormData({ name: '', email: '', password: '', role: 'user' });
                         setShowPassword(false);
                       }}
                       className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300"
@@ -1199,6 +1311,7 @@ export default function Dashboard() {
                       : null
                   }
                   onPick={handleUpdateCoords}
+                  disabled={savingCoords}
                 />
 
                 <div className="mt-6 flex justify-end space-x-3">

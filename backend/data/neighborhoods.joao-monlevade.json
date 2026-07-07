@@ -1,0 +1,1809 @@
+{
+  "schema_version": 2,
+  "city": "João Monlevade",
+  "state": "MG",
+  "country": "BR",
+  "updated_at": "2026-07-06",
+  "official_basis": "Metodologia do Plano Diretor Atualizado, item 6.7 Anexo VII - Unidades e Regiões de Planejamento",
+  "notes": [
+    "Lista oficial adotada a partir do Anexo VII indicado pela Prefeitura: regioes de planejamento e bairros contemplados.",
+    "As regioes de planejamento foram preservadas em regiao_planejamento; o sistema continua gravando bairros em neighborhood_status.",
+    "Coordenadas sao pontos aproximados para revisao visual no dashboard; ajustes manuais continuam sendo a fonte final para pinagem."
+  ],
+  "sources": [
+    {
+      "name": "Prefeitura Municipal de João Monlevade - Metodologia do Plano Diretor Atualizado, Anexo VII",
+      "url": "https://pmjm.mg.gov.br/uploads/MetodologiaPlanoDiretorAtualizado.pdf",
+      "lines": "6.7 Anexo VII - Unidades e Regiões de Planejamento"
+    }
+  ],
+  "default_status": "sem_informacao",
+  "review_statuses": [
+    "pendente",
+    "revisado",
+    "descartado"
+  ],
+  "neighborhoods": [
+    {
+      "nome": "Baú",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [
+        "Bau"
+      ],
+      "latitude": -19.818859,
+      "longitude": -43.15102,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Bau, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Baú, João Monlevade, Minas Gerais, Região Sudeste, 35930-468, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710709
+      }
+    },
+    {
+      "nome": "Areia Preta",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [],
+      "latitude": -19.818523,
+      "longitude": -43.137985,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Areia Preta, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Areia Preta, João Monlevade, Minas Gerais, Região Sudeste, 35931-247, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710711
+      }
+    },
+    {
+      "nome": "Vila Tanque",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [],
+      "latitude": -19.822871,
+      "longitude": -43.141953,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Vila Tanque, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Vila Tanque, João Monlevade, Minas Gerais, Região Sudeste, 35930-436, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710129
+      }
+    },
+    {
+      "nome": "Pedreira",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [],
+      "latitude": -19.822999,
+      "longitude": -43.123518,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Pedreira, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Pedreira, João Monlevade, Minas Gerais, Região Sudeste, 35930-395, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710712
+      }
+    },
+    {
+      "nome": "Jacuí",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [
+        "Jacui"
+      ],
+      "latitude": -19.852829,
+      "longitude": -43.122946,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Jacui, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Jacuí, João Monlevade, Minas Gerais, Região Sudeste, 35930-459, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710133
+      }
+    },
+    {
+      "nome": "Tietê",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [
+        "Tiete"
+      ],
+      "latitude": -19.835012,
+      "longitude": -43.127845,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Tiete, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Tietê, João Monlevade, Minas Gerais, Região Sudeste, 35930-459, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710715
+      }
+    },
+    {
+      "nome": "Santa Cruz",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [],
+      "latitude": -19.810608,
+      "longitude": -43.182454,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Santa Cruz, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Santa Cruz, João Monlevade, Minas Gerais, Região Sudeste, 35930-004, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710156
+      }
+    },
+    {
+      "nome": "Amazonas",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [],
+      "latitude": -19.818726,
+      "longitude": -43.169167,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.53,
+        "query": "Amazonas, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Avenida Amazonas, Satélite, João Monlevade, Minas Gerais, Região Sudeste, 35930-620, Brasil",
+        "type": "residential",
+        "osm_type": "way",
+        "osm_id": 123619163
+      }
+    },
+    {
+      "nome": "Beira Rio",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [],
+      "latitude": -19.835935,
+      "longitude": -43.129848,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.53,
+        "query": "Beira Rio, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Rua Beira Rio, Centro Industrial, João Monlevade, Minas Gerais, Região Sudeste, 35930-459, Brasil",
+        "type": "residential",
+        "osm_type": "way",
+        "osm_id": 294974474
+      }
+    },
+    {
+      "nome": "Serra do Egito",
+      "tipo": "bairro",
+      "regiao_planejamento": "Centro Industrial",
+      "aliases": [
+        "Serra"
+      ],
+      "latitude": -19.834466,
+      "longitude": -43.181986,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Serra, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Serra, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710177
+      }
+    },
+    {
+      "nome": "Metalúrgico",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [
+        "Metalurgico"
+      ],
+      "latitude": -19.819195,
+      "longitude": -43.155388,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Metalurgico, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Metalúrgico, João Monlevade, Minas Gerais, Região Sudeste, 35930-314, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710708
+      }
+    },
+    {
+      "nome": "Laranjeiras",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [],
+      "latitude": -19.82839,
+      "longitude": -43.156752,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Laranjeiras, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Laranjeiras, João Monlevade, Minas Gerais, Região Sudeste, 35930-295, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710706
+      }
+    },
+    {
+      "nome": "Belmonte",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [],
+      "latitude": -19.816889,
+      "longitude": -43.159983,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Belmonte, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Belmonte, João Monlevade, Minas Gerais, Região Sudeste, 35930-292, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710702
+      }
+    },
+    {
+      "nome": "Loanda",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [],
+      "latitude": -19.824877,
+      "longitude": -43.161298,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Loanda, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Loanda, João Monlevade, Minas Gerais, Região Sudeste, 35930-295, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710705
+      }
+    },
+    {
+      "nome": "José de Alencar",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [
+        "Jose de Alencar"
+      ],
+      "latitude": -19.818217,
+      "longitude": -43.166088,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Jose de Alencar, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "José de Alencar, João Monlevade, Minas Gerais, Região Sudeste, 35930-620, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710701
+      }
+    },
+    {
+      "nome": "João Cândido Dias",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [
+        "Joao Candido Dias"
+      ],
+      "latitude": -19.822403,
+      "longitude": -43.157174,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Joao Candido Dias, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "João Cândido Dias, João Monlevade, Minas Gerais, Região Sudeste, 35930-295, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710707
+      }
+    },
+    {
+      "nome": "Bambuí",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [
+        "Bambui"
+      ],
+      "latitude": -19.821654,
+      "longitude": -43.161201,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Bambui, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Bambuí, João Monlevade, Minas Gerais, Região Sudeste, 35930-295, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710698
+      }
+    },
+    {
+      "nome": "Agenor Gomes Lima",
+      "tipo": "bairro",
+      "regiao_planejamento": "Loanda",
+      "aliases": [],
+      "latitude": -19.828894,
+      "longitude": -43.163117,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Agenor Gomes Lima, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Agenor Gomes Lima, João Monlevade, Minas Gerais, Região Sudeste, 35931-010, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710704
+      }
+    },
+    {
+      "nome": "Satélite",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Satelite"
+      ],
+      "latitude": -19.81429,
+      "longitude": -43.16409,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Satelite, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Satélite, João Monlevade, Minas Gerais, Região Sudeste, 35930-259, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710146
+      }
+    },
+    {
+      "nome": "Lucília",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Lucilia"
+      ],
+      "latitude": -19.811509,
+      "longitude": -43.170276,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Lucilia, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Lucília, João Monlevade, Minas Gerais, Região Sudeste, 35930-002, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710148
+      }
+    },
+    {
+      "nome": "São Geraldo",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Sao Geraldo"
+      ],
+      "latitude": -19.814015,
+      "longitude": -43.167906,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Sao Geraldo, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "São Geraldo, João Monlevade, Minas Gerais, Região Sudeste, 35930-259, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710147
+      }
+    },
+    {
+      "nome": "Jardim Paraíso",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Jardim Paraiso"
+      ],
+      "latitude": -19.810043,
+      "longitude": -43.179288,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Jardim Paraiso, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Jardim Paraíso, João Monlevade, Minas Gerais, Região Sudeste, 35930-004, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710152
+      }
+    },
+    {
+      "nome": "São João",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Sao Joao"
+      ],
+      "latitude": -19.806529,
+      "longitude": -43.166412,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Sao Joao, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "São João, João Monlevade, Minas Gerais, Região Sudeste, 35930-216, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710141
+      }
+    },
+    {
+      "nome": "José Elói",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Jose Eloi"
+      ],
+      "latitude": -19.80359,
+      "longitude": -43.168853,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Jose Eloi, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "José Elói, João Monlevade, Minas Gerais, Região Sudeste, 35930-216, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710140
+      }
+    },
+    {
+      "nome": "Mangabeiras",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": -19.804925,
+      "longitude": -43.173816,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Mangabeiras, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Mangabeiras, João Monlevade, Minas Gerais, Região Sudeste, 35930-180, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710139
+      }
+    },
+    {
+      "nome": "Rosário",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Rosario"
+      ],
+      "latitude": -19.804269,
+      "longitude": -43.178963,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Rosario, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Rosário, João Monlevade, Minas Gerais, Região Sudeste, 35930-003, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710138
+      }
+    },
+    {
+      "nome": "Vale do Sol",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": -19.799961,
+      "longitude": -43.177161,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Vale do Sol, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Vale do Sol, João Monlevade, Minas Gerais, Região Sudeste, 35930-180, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710137
+      }
+    },
+    {
+      "nome": "Lourdes",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": -19.816795,
+      "longitude": -43.177859,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Lourdes, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Lourdes, João Monlevade, Minas Gerais, Região Sudeste, 35930-057, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710150
+      }
+    },
+    {
+      "nome": "Alvorada",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": -19.811647,
+      "longitude": -43.177745,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Alvorada, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Alvorada, João Monlevade, Minas Gerais, Região Sudeste, 35930-027, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710153
+      }
+    },
+    {
+      "nome": "Novo Horizonte",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": -19.813022,
+      "longitude": -43.186497,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Novo Horizonte, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Novo Horizonte, João Monlevade, Minas Gerais, Região Sudeste, 35930-080, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710160
+      }
+    },
+    {
+      "nome": "República",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Republica"
+      ],
+      "latitude": -19.814824,
+      "longitude": -43.181447,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Republica, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "República, João Monlevade, Minas Gerais, Região Sudeste, 35930-079, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710155
+      }
+    },
+    {
+      "nome": "Aclimação",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Aclimacao",
+        "Aclimatação"
+      ],
+      "latitude": -19.814885,
+      "longitude": -43.188332,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Aclimacao, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Aclimação, João Monlevade, Minas Gerais, Região Sudeste, 35930-112, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710159
+      }
+    },
+    {
+      "nome": "Nova Esperança",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Nova Esperanca"
+      ],
+      "latitude": -19.827562,
+      "longitude": -43.185834,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Nova Esperanca, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Nova Esperança, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710173
+      }
+    },
+    {
+      "nome": "JK",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Juscelino Kubitschek"
+      ],
+      "latitude": -19.806454,
+      "longitude": -43.183303,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "JK, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "JK, João Monlevade, Minas Gerais, Região Sudeste, 35930-004, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710136
+      }
+    },
+    {
+      "nome": "São Jorge",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Sao Jorge"
+      ],
+      "latitude": -19.810288,
+      "longitude": -43.16612,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Sao Jorge, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "São Jorge, João Monlevade, Minas Gerais, Região Sudeste, 35930-000, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710144
+      }
+    },
+    {
+      "nome": "Castelo",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Ana Paula Castelo"
+      ],
+      "latitude": -19.810944,
+      "longitude": -43.163538,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Castelo, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Castelo, João Monlevade, Minas Gerais, Região Sudeste, 35930-000, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710145
+      }
+    },
+    {
+      "nome": "Nossa Senhora Conceição",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Nossa Senhora da Conceição",
+        "Nossa Senhora da Conceicao",
+        "Nossa Senhora Conceicao"
+      ],
+      "latitude": -19.812854,
+      "longitude": -43.174969,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Nossa Senhora da Conceicao, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Nossa Senhora da Conceição, João Monlevade, Minas Gerais, Região Sudeste, 35930-032, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710149
+      }
+    },
+    {
+      "nome": "Alphaville",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": null,
+      "longitude": null,
+      "status_revisao": "pendente",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "nao_confirmada",
+        "score": 0,
+        "query": null,
+        "display_name": null,
+        "class": null,
+        "type": null,
+        "osm_type": null,
+        "osm_id": null
+      }
+    },
+    {
+      "nome": "Ana Paula",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Ana Paula Castelo"
+      ],
+      "latitude": -19.809279,
+      "longitude": -43.16737,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Ana Paula, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Ana Paula, João Monlevade, Minas Gerais, Região Sudeste, 35930-000, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710143
+      }
+    },
+    {
+      "nome": "Ari de Oliveira",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Ari De Oliveira",
+        "Ari deOliveira",
+        "Ari DeOliveira"
+      ],
+      "latitude": null,
+      "longitude": null,
+      "status_revisao": "pendente",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "nao_confirmada",
+        "score": 0,
+        "query": null,
+        "display_name": null,
+        "class": null,
+        "type": null,
+        "osm_type": null,
+        "osm_id": null
+      }
+    },
+    {
+      "nome": "Belvedere",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": null,
+      "longitude": null,
+      "status_revisao": "pendente",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "nao_confirmada",
+        "score": 0,
+        "query": null,
+        "display_name": null,
+        "class": null,
+        "type": null,
+        "osm_type": null,
+        "osm_id": null
+      }
+    },
+    {
+      "nome": "Monte Santo",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [],
+      "latitude": -19.809264,
+      "longitude": -43.176316,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Monte Santo, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Monte Santo, João Monlevade, Minas Gerais, Região Sudeste, 35930-003, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710151
+      }
+    },
+    {
+      "nome": "Recanto do Rochedo",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Recanto Dorochedo",
+        "Recanto do Rochedo / Nova Esperança"
+      ],
+      "latitude": null,
+      "longitude": null,
+      "status_revisao": "pendente",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "nao_confirmada",
+        "score": 0,
+        "query": null,
+        "display_name": null,
+        "class": null,
+        "type": null,
+        "osm_type": null,
+        "osm_id": null
+      }
+    },
+    {
+      "nome": "São Benedito",
+      "tipo": "bairro",
+      "regiao_planejamento": "Carneirinhos",
+      "aliases": [
+        "Sao Benedito"
+      ],
+      "latitude": -19.808775,
+      "longitude": -43.163311,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Sao Benedito, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "São Benedito, João Monlevade, Minas Gerais, Região Sudeste, 35930-000, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710142
+      }
+    },
+    {
+      "nome": "Campo Alegre",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [],
+      "latitude": -19.818304,
+      "longitude": -43.195062,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 106.47,
+        "query": "Campo Alegre, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Campo Alegre, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "suburb",
+        "osm_type": "way",
+        "osm_id": 1235289781
+      }
+    },
+    {
+      "nome": "Santa Bárbara",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "Santa Barbara"
+      ],
+      "latitude": -19.813526,
+      "longitude": -43.193138,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Santa Barbara, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Santa Bárbara, João Monlevade, Minas Gerais, Região Sudeste, 35931-170, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710165
+      }
+    },
+    {
+      "nome": "Ipiranga",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "Ipirangá"
+      ],
+      "latitude": -19.813908,
+      "longitude": -43.196726,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Ipiranga, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Ipiranga, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710166
+      }
+    },
+    {
+      "nome": "Industrial",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [],
+      "latitude": -19.815741,
+      "longitude": -43.193154,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Industrial, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Industrial, João Monlevade, Minas Gerais, Região Sudeste, 35931-170, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710164
+      }
+    },
+    {
+      "nome": "Recanto Paraíso",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "Recanto Paraiso",
+        "Recanto do Paraíso",
+        "Recanto do Paraiso"
+      ],
+      "latitude": -19.812014,
+      "longitude": -43.197457,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Recanto Paraiso, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Recanto Paraíso, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710167
+      }
+    },
+    {
+      "nome": "Cidade Nova",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "CidadeNova"
+      ],
+      "latitude": -19.822445,
+      "longitude": -43.194131,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Cidade Nova, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Cidade Nova, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710170
+      }
+    },
+    {
+      "nome": "Boa Vista",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [],
+      "latitude": -19.820505,
+      "longitude": -43.203695,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Boa Vista, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Boa Vista, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710169
+      }
+    },
+    {
+      "nome": "Ponte Funda",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [],
+      "latitude": -19.809296,
+      "longitude": -43.207947,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 96.33,
+        "query": "Ponte Funda, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Ponte Funda, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "hamlet",
+        "osm_type": "node",
+        "osm_id": 4534710753
+      }
+    },
+    {
+      "nome": "Nova Cachoeirinha",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "Nova Cachoerinha"
+      ],
+      "latitude": -19.811503,
+      "longitude": -43.212778,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Nova Cachoeirinha, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Nova Cachoeirinha, Ponte Funda, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710752
+      }
+    },
+    {
+      "nome": "Nova Aclimação",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "Nova Aclimacao",
+        "Nova Aclimatação"
+      ],
+      "latitude": -19.82275,
+      "longitude": -43.190738,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Nova Aclimacao, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Nova Aclimação, João Monlevade, Minas Gerais, Região Sudeste, 35931-437, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710171
+      }
+    },
+    {
+      "nome": "Paineiras",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [],
+      "latitude": -19.829425,
+      "longitude": -43.190754,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Paineiras, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Paineiras, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710174
+      }
+    },
+    {
+      "nome": "Vale da Serra",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [],
+      "latitude": -19.808011,
+      "longitude": -43.194485,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Vale da Serra, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Vale da Serra, João Monlevade, Minas Gerais, Região Sudeste, 35930-478, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710158
+      }
+    },
+    {
+      "nome": "Pinheiros",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "Pinheiros / Santa Bárbara"
+      ],
+      "latitude": -19.812426,
+      "longitude": -43.190296,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Pinheiros, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Pinheiros, João Monlevade, Minas Gerais, Região Sudeste, 35930-112, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710162
+      }
+    },
+    {
+      "nome": "Santa Rita",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [],
+      "latitude": -19.81183,
+      "longitude": -43.188185,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Santa Rita, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Santa Rita, João Monlevade, Minas Gerais, Região Sudeste, 35930-080, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710161
+      }
+    },
+    {
+      "nome": "Santa Tereza",
+      "tipo": "bairro",
+      "regiao_planejamento": "Santa Bárbara",
+      "aliases": [
+        "Santa Teresa",
+        "Santa Tereza / Santa Bárbara"
+      ],
+      "latitude": -19.811372,
+      "longitude": -43.193235,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Santa Tereza, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Santa Tereza, João Monlevade, Minas Gerais, Região Sudeste, 35930-112, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710163
+      }
+    },
+    {
+      "nome": "Estância Burian",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Estancia Burian",
+        "Chacreamento Estância Burian"
+      ],
+      "latitude": null,
+      "longitude": null,
+      "status_revisao": "pendente",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "nao_confirmada",
+        "score": 0,
+        "query": null,
+        "display_name": null,
+        "class": null,
+        "type": null,
+        "osm_type": null,
+        "osm_id": null
+      }
+    },
+    {
+      "nome": "Cruzeiro Celeste",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [],
+      "latitude": -19.837824,
+      "longitude": -43.175876,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Cruzeiro Celeste, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Cruzeiro Celeste, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710131
+      }
+    },
+    {
+      "nome": "Vera Cruz",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [],
+      "latitude": -19.840319,
+      "longitude": -43.167257,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Vera Cruz, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Vera Cruz, João Monlevade, Minas Gerais, Região Sudeste, 35931-017, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710697
+      }
+    },
+    {
+      "nome": "ABM",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [],
+      "latitude": -19.845598,
+      "longitude": -43.167384,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "ABM, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "ABM, João Monlevade, Minas Gerais, Região Sudeste, 35931-017, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710132
+      }
+    },
+    {
+      "nome": "Palmares",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [],
+      "latitude": -19.838792,
+      "longitude": -43.17091,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Palmares, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Palmares, João Monlevade, Minas Gerais, Região Sudeste, 35931-017, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710696
+      }
+    },
+    {
+      "nome": "Promorar",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Promomar"
+      ],
+      "latitude": -19.834466,
+      "longitude": -43.181986,
+      "status_revisao": "pendente",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "media",
+        "score": 85.8,
+        "query": "Promorar, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Serra, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710177
+      }
+    },
+    {
+      "nome": "Ernestina Graciana",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [],
+      "latitude": -19.834878,
+      "longitude": -43.177391,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Ernestina Graciana, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Ernestina Graciana, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710175
+      }
+    },
+    {
+      "nome": "São José",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Sao Jose",
+        "São José / Promorar"
+      ],
+      "latitude": -19.837276,
+      "longitude": -43.179924,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Sao Jose, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "São José, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710176
+      }
+    },
+    {
+      "nome": "Sion",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [],
+      "latitude": -19.834099,
+      "longitude": -43.194537,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Sion, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Sion, João Monlevade, Minas Gerais, Região Sudeste, 35931-104, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710180
+      }
+    },
+    {
+      "nome": "Campos Elíseos",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Campos Eliseos",
+        "Campos Elisios",
+        "Campos Elísios"
+      ],
+      "latitude": null,
+      "longitude": null,
+      "status_revisao": "pendente",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "nao_confirmada",
+        "score": 0,
+        "query": null,
+        "display_name": null,
+        "class": null,
+        "type": null,
+        "osm_type": null,
+        "osm_id": null
+      }
+    },
+    {
+      "nome": "Tanquinho I e II",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Tanquinho",
+        "Tanquinho I",
+        "Tanquinho II",
+        "Tanquinho1",
+        "Tanquinho2"
+      ],
+      "latitude": -19.852898,
+      "longitude": -43.204302,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Tanquinho, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Tanquinho I, João Monlevade, Minas Gerais, Região Sudeste, 35931-130, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710130
+      }
+    },
+    {
+      "nome": "Petrópolis",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Petropolis"
+      ],
+      "latitude": -19.845294,
+      "longitude": -43.183658,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Petropolis, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Petrópolis, João Monlevade, Minas Gerais, Região Sudeste, 35931-130, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710188
+      }
+    },
+    {
+      "nome": "Teresópolis",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Teresopolis"
+      ],
+      "latitude": -19.840626,
+      "longitude": -43.186633,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Teresopolis, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Teresópolis, João Monlevade, Minas Gerais, Região Sudeste, 35931-150, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710187
+      }
+    },
+    {
+      "nome": "Santo Hipólito",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Santo Hipolito"
+      ],
+      "latitude": -19.843355,
+      "longitude": -43.190527,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Santo Hipolito, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Santo Hipólito, João Monlevade, Minas Gerais, Região Sudeste, 35931-150, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710184
+      }
+    },
+    {
+      "nome": "Santa Cecília",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Santa Cecilia"
+      ],
+      "latitude": -19.84728,
+      "longitude": -43.176271,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Santa Cecilia, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Santa Cecília, João Monlevade, Minas Gerais, Região Sudeste, 35932-055, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710689
+      }
+    },
+    {
+      "nome": "Monte Sagrado",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Monte Sagrado / Estrela Dalva"
+      ],
+      "latitude": -19.853469,
+      "longitude": -43.179078,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Monte Sagrado, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Monte Sagrado, João Monlevade, Minas Gerais, Região Sudeste, 35932-055, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710693
+      }
+    },
+    {
+      "nome": "Primeiro de Maio",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Rimeiro de Maio",
+        "Primeiro de Maio / Estrela Dalva"
+      ],
+      "latitude": -19.85327,
+      "longitude": -43.181188,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Primeiro de Maio, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Primeiro de Maio, João Monlevade, Minas Gerais, Região Sudeste, 35932-055, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710692
+      }
+    },
+    {
+      "nome": "Nova Monlevade",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [],
+      "latitude": -19.85324,
+      "longitude": -43.187488,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Nova Monlevade, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Nova Monlevade, João Monlevade, Minas Gerais, Região Sudeste, 35931-130, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710694
+      }
+    },
+    {
+      "nome": "Corumbiara de Vanessa",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Corumbiana de Vanessa"
+      ],
+      "latitude": -19.851346,
+      "longitude": -43.17734,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Corumbiara de Vanessa, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Corumbiara de Vanessa, João Monlevade, Minas Gerais, Região Sudeste, 35932-055, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710690
+      }
+    },
+    {
+      "nome": "Laurindo Teixeira",
+      "tipo": "bairro",
+      "regiao_planejamento": "Cruzeiro Celeste",
+      "aliases": [
+        "Laurindo Teixeira / Campos Elisios"
+      ],
+      "latitude": -19.831319,
+      "longitude": -43.182213,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Laurindo Teixeira, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Laurindo Teixeira, João Monlevade, Minas Gerais, Região Sudeste, 35931-092, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710178
+      }
+    },
+    {
+      "nome": "Novo Cruzeiro",
+      "tipo": "bairro",
+      "regiao_planejamento": "Planalto",
+      "aliases": [
+        "NovoCruzeiro"
+      ],
+      "latitude": -19.84867,
+      "longitude": -43.183854,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Novo Cruzeiro, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Novo Cruzeiro, João Monlevade, Minas Gerais, Região Sudeste, 35931-130, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710185
+      }
+    },
+    {
+      "nome": "Planalto",
+      "tipo": "bairro",
+      "regiao_planejamento": "Planalto",
+      "aliases": [],
+      "latitude": -19.851495,
+      "longitude": -43.184909,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Planalto, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Planalto, João Monlevade, Minas Gerais, Região Sudeste, 35932-055, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710186
+      }
+    },
+    {
+      "nome": "Estrela Dalva",
+      "tipo": "bairro",
+      "regiao_planejamento": "Planalto",
+      "aliases": [
+        "Estrela D'Alva"
+      ],
+      "latitude": -19.851239,
+      "longitude": -43.180506,
+      "status_revisao": "revisado",
+      "observacoes": "",
+      "geocoding": {
+        "provider": "nominatim_openstreetmap",
+        "confidence": "alta",
+        "score": 105.8,
+        "query": "Estrela D'Alva, Joao Monlevade, Minas Gerais, Brasil",
+        "display_name": "Estrela d'Alva, João Monlevade, Minas Gerais, Região Sudeste, 35932-055, Brasil",
+        "type": "neighbourhood",
+        "osm_type": "node",
+        "osm_id": 4534710691
+      }
+    }
+  ],
+  "review_candidates": [
+    {
+      "nome": "Centro",
+      "motivo": "Aparece no banco/setup anterior, mas no Anexo VII aparece como regiao/rotulo, nao na coluna de bairros."
+    },
+    {
+      "nome": "Carneirinhos",
+      "motivo": "Aparece como regiao de planejamento no Anexo VII, nao na coluna de bairros."
+    },
+    {
+      "nome": "Loanda",
+      "motivo": "Aparece como regiao e tambem como bairro; mantido como bairro porque consta na coluna de bairros."
+    },
+    {
+      "nome": "Centro Industrial",
+      "motivo": "Aparece como regiao de planejamento, nao como bairro na coluna de bairros."
+    }
+  ]
+}

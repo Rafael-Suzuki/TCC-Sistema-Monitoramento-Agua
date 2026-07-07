@@ -61,8 +61,8 @@ function createUserModel(sequelize) {
       allowNull: false,
       validate: {
         isIn: {
-          args: [['admin', 'user']],
-          msg: 'Role deve ser admin ou user',
+          args: [['admin', 'user', 'operator']],
+          msg: 'Role deve ser admin, user ou operator',
         },
       },
     },
@@ -133,6 +133,7 @@ function createUserModel(sequelize) {
 
   User.findActiveUsers = async function() {
     return await this.findAll({
+      where: { isActive: true },
       order: [['createdAt', 'DESC']],
     });
   };
@@ -141,9 +142,9 @@ function createUserModel(sequelize) {
     const { name, email, password, role = 'user' } = userData;
     
     return await this.create({
-      name: name.trim(),
+      nome: name.trim(),
       email: email.toLowerCase().trim(),
-      password,
+      senha: password,
       role,
     });
   };

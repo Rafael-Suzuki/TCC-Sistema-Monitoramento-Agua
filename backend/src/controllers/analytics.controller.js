@@ -2,7 +2,7 @@ const express = require('express');
 const Joi = require('joi');
 const { validateQuery } = require('../pipes/validation.pipe');
 const { StatusService } = require('../status/status.service');
-const { requireAuth } = require('../middleware/jwt.auth');
+const { requireAuth, requireOperator } = require('../middleware/jwt.auth');
 const { database } = require('../database/database');
 
 /**
@@ -27,7 +27,7 @@ const periodSchema = Joi.object({
  * Retorna visão geral das métricas do sistema
  */
 router.get('/overview',
-  requireAuth, // Proteger com JWT
+  requireAuth, requireOperator, // Admin e operador podem visualizar
   validateQuery(periodSchema),
   async (req, res) => {
     try {
@@ -79,7 +79,7 @@ router.get('/overview',
  * Retorna ranking de bairros por incidentes e downtime
  */
 router.get('/ranking',
-  requireAuth, // Proteger com JWT
+  requireAuth, requireOperator, // Admin e operador podem visualizar
   validateQuery(periodSchema),
   async (req, res) => {
     try {
@@ -121,7 +121,7 @@ router.get('/ranking',
  * Retorna série temporal de incidentes
  */
 router.get('/timeseries/incidents',
-  requireAuth, // Proteger com JWT
+  requireAuth, requireOperator, // Admin e operador podem visualizar
   validateQuery(periodSchema.keys({
     granularity: Joi.string().valid('day', 'week', 'month').default('day')
   })),
@@ -385,7 +385,7 @@ async function calculateAvailability(options = {}) {
 
     let totalDowntimeMinutes = 0;
 
-    // Para cada bairro, calcular o tempo real de downtime
+    // Para cada bairro, calcular o tempo de indisponibilidade
     for (const neighborhood of neighborhoods) {
       // Buscar histórico completo do bairro no período, ordenado por data
       const historyQuery = `
@@ -533,7 +533,7 @@ async function getRankingByDowntime(options = {}) {
 
     const downtimeResults = [];
 
-    // Para cada bairro, calcular o tempo real de downtime
+    // Para cada bairro, calcular o tempo de indisponibilidade
     for (const neighborhood of neighborhoods) {
       // Buscar histórico completo do bairro no período, ordenado por data
       const historyQuery = `

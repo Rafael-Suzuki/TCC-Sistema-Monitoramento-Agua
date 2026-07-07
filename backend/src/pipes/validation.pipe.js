@@ -148,6 +148,18 @@ function validateQuery(schema) {
 /**
  * Schemas de validação comuns
  */
+const paginationFields = {
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(10000).default(1000),
+  sort: Joi.string().valid('asc', 'desc').default('desc'),
+  sortBy: Joi.string().default('createdAt'),
+};
+
+const searchFields = {
+  q: Joi.string().min(1).max(100),
+  filter: Joi.string(),
+};
+
 const commonSchemas = {
   // Schema para ID UUID
   uuidParam: Joi.object({
@@ -168,18 +180,12 @@ const commonSchemas = {
   }),
 
   // Schema para paginação
-  pagination: Joi.object({
-    page: Joi.number().integer().min(1).default(1),
-    limit: Joi.number().integer().min(1).max(10000).default(1000),
-    sort: Joi.string().valid('asc', 'desc').default('desc'),
-    sortBy: Joi.string().default('createdAt'),
-  }),
+  paginationFields,
+  pagination: Joi.object(paginationFields),
 
   // Schema para busca
-  search: Joi.object({
-    q: Joi.string().min(1).max(100),
-    filter: Joi.string(),
-  }),
+  searchFields,
+  search: Joi.object(searchFields),
 
   // Schema para datas
   dateRange: Joi.object({
@@ -207,7 +213,7 @@ const projectSchemas = {
       'string.min': 'Senha deve ter pelo menos 6 caracteres',
       'any.required': 'Senha é obrigatória',
     }),
-    role: Joi.string().valid('admin', 'user').default('user'),
+    role: Joi.string().valid('admin', 'user', 'operator').default('user'),
   }),
 
   // Schema para atualização de usuário
@@ -232,7 +238,7 @@ const projectSchemas = {
       'string.max': 'Nome do bairro deve ter no máximo 100 caracteres',
       'any.required': 'Nome do bairro é obrigatório',
     }),
-    status: Joi.string().valid('normal', 'intermitente', 'falta', 'manutencao').required(),
+    status: Joi.string().valid('normal', 'intermitente', 'falta', 'sem_informacao').required(),
     description: Joi.string().max(500).allow('', null),
     priority: Joi.string().valid('baixa', 'media', 'alta', 'critica').default('media'),
     estimatedRepairTime: Joi.date().iso().greater('now'),
@@ -240,7 +246,7 @@ const projectSchemas = {
 
   // Schema para atualização de status de bairro
   updateNeighborhoodStatus: Joi.object({
-    status: Joi.string().valid('normal', 'intermitente', 'falta', 'manutencao'),
+    status: Joi.string().valid('normal', 'intermitente', 'falta', 'sem_informacao'),
     description: Joi.string().max(500).allow('', null),
     priority: Joi.string().valid('baixa', 'media', 'alta', 'critica'),
     estimatedRepairTime: Joi.date().iso(),

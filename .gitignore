@@ -22,6 +22,7 @@ pids
 *.pid
 *.seed
 *.pid.lock
+backend/data/neighborhood-status-backup-*.json
 
 # Coverage directory used by tools like istanbul
 coverage/
@@ -50,7 +51,11 @@ jspm_packages/
 # Optional REPL history
 
 # Scripts and test files
-scripts/
+/scripts/
+
+# Backend scripts are part of the application and should be versioned.
+!backend/scripts/
+!backend/scripts/*.js
 .node_repl_history
 
 # Output of 'npm pack'
@@ -117,7 +122,7 @@ tmp/
 temp/
 
 # Scripts de manutenção e análise
-scripts/
+/scripts/
 
 # Package lock files (keep only one)
 # package-lock.json

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import dynamic from 'next/dynamic';
 import axios from 'axios';
@@ -10,25 +10,72 @@ const MapComponent = dynamic(() => import('../components/Map'), {
   loading: () => <div className="flex items-center justify-center h-96">Carregando mapa...</div>
 });
 
+const getApiData = (response) => {
+  const payload = response?.data;
+  if (typeof payload?.data === 'string') {
+    const nested = JSON.parse(payload.data);
+    return nested?.data ?? [];
+  }
+  return payload?.data ?? [];
+};
+
+const STATUS_REFRESH_INTERVAL_MS = 30000;
+
 export default function Home() {
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const isMountedRef = useRef(false);
+  const isFetchingNeighborhoodsRef = useRef(false);
+  const neighborhoodsRequestIdRef = useRef(0);
 
   useEffect(() => {
+    isMountedRef.current = true;
     fetchNeighborhoods();
+
+    const refreshVisiblePage = () => {
+      if (document.visibilityState === 'visible') {
+        fetchNeighborhoods();
+      }
+    };
+
+    const intervalId = window.setInterval(refreshVisiblePage, STATUS_REFRESH_INTERVAL_MS);
+    document.addEventListener('visibilitychange', refreshVisiblePage);
+
+    return () => {
+      isMountedRef.current = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshVisiblePage);
+    };
   }, []);
 
   const fetchNeighborhoods = async () => {
+    if (isFetchingNeighborhoodsRef.current) {
+      return;
+    }
+
+    const requestId = neighborhoodsRequestIdRef.current + 1;
+    neighborhoodsRequestIdRef.current = requestId;
+    isFetchingNeighborhoodsRef.current = true;
+
     try {
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/status?limit=1000`);
-      const data = typeof response.data.data === 'string' ? JSON.parse(response.data.data) : response.data.data;
-      setNeighborhoods(data?.data || []);
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/status?limit=1000&sortBy=updatedAt&sort=desc`);
+      const data = getApiData(response);
+
+      if (isMountedRef.current && requestId === neighborhoodsRequestIdRef.current) {
+        setNeighborhoods(Array.isArray(data) ? data : []);
+      }
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
     } finally {
-      setLoading(false);
+      if (requestId === neighborhoodsRequestIdRef.current) {
+        isFetchingNeighborhoodsRef.current = false;
+      }
+
+      if (isMountedRef.current && requestId === neighborhoodsRequestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 

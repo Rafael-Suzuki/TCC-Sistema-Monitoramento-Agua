@@ -6,9 +6,9 @@ const sequelize = new Sequelize({
   dialect: 'postgres',
   host: process.env.DB_HOST || 'localhost',
   port: process.env.DB_PORT || 5432,
-  username: process.env.DB_USERNAME || 'postgres',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'agua_ouro_preto',
+  username: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASS || '',
+  database: process.env.DB_NAME || 'monitor_agua',
   logging: false,
   pool: {
     max: 5,
@@ -223,7 +223,7 @@ async function diagnosticarRanking24h() {
       console.log('💡 Erro de conexão. Verifique:');
       console.log('   - Se o PostgreSQL está rodando');
       console.log('   - Se as credenciais no .env estão corretas');
-      console.log('   - Se o banco "agua_ouro_preto" existe');
+      console.log('   - Se o banco "monitor_agua" existe');
     }
   } finally {
     await sequelize.close();

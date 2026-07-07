@@ -3,7 +3,7 @@ const Joi = require('joi');
 const { validateBody, validateParams, validateQuery, projectSchemas, commonSchemas } = require('../pipes/validation.pipe');
 const { database } = require('../database/database');
 const { createUserModel } = require('../models/user.model');
-const { requireAuth, requireAdmin } = require('../middleware/jwt.auth');
+const { requireAuth, requireAdmin, requireOperator } = require('../middleware/jwt.auth');
 
 /**
  * Controller de usuários - Express Router
@@ -30,10 +30,11 @@ function initializeUserModel() {
  * Lista todos os usuários com paginação e filtros
  */
 router.get('/', 
-  requireAuth, // Middleware de autenticação
+  requireAuth, requireOperator, // Middleware de autenticação
   validateQuery(Joi.object({
-    ...commonSchemas.pagination.describe(),
-    ...commonSchemas.search.describe(),
+    ...commonSchemas.paginationFields,
+    ...commonSchemas.searchFields,
+    sortBy: Joi.string().valid('nome', 'email', 'role', 'createdAt', 'updatedAt').default('createdAt'),
     role: Joi.string().valid('admin', 'user', 'operator'),
     isActive: Joi.boolean(),
   })),
@@ -115,7 +116,7 @@ router.get('/',
       if (q) {
         const { Op } = require('sequelize');
         whereClause[Op.or] = [
-          { name: { [Op.iLike]: `%${q}%` } },
+          { nome: { [Op.iLike]: `%${q}%` } },
           { email: { [Op.iLike]: `%${q}%` } },
         ];
       }
@@ -125,7 +126,7 @@ router.get('/',
         limit: parseInt(limit),
         offset: (page - 1) * limit,
         order: [[sortBy, sort.toUpperCase()]],
-        attributes: { exclude: ['password'] }, // Nunca retornar senha
+        attributes: { exclude: ['senha'] }, // Nunca retornar senha
       });
 
       res.paginated(users.rows, {
@@ -146,7 +147,7 @@ router.get('/',
  * Busca um usuário específico por ID
  */
 router.get('/:id',
-  requireAuth, // Middleware de autenticação
+  requireAuth, requireOperator, // Middleware de autenticação
   validateParams(commonSchemas.integerParam),
   async (req, res) => {
     try {
@@ -168,7 +169,7 @@ router.get('/:id',
       }
 
       const user = await User.findByPk(id, {
-        attributes: { exclude: ['password'] },
+        attributes: { exclude: ['senha'] },
       });
 
       if (!user) {
@@ -190,19 +191,11 @@ router.get('/:id',
 router.post('/',
   requireAuth,
   requireAdmin,
-  (req, res, next) => {
-    console.log('=== BEFORE VALIDATION ===');
-    console.log('Raw request body:', req.body);
-    next();
-  },
   validateBody(projectSchemas.createUser),
   async (req, res) => {
     try {
       initializeUserModel();
-      console.log('=== AFTER VALIDATION ===');
-      console.log('Request body received:', req.body);
       const { name, email, password, role } = req.body;
-      console.log('Extracted fields:', { name, email, password, role });
 
       // Se banco estiver desabilitado, simular criação
       if (!User) {
@@ -299,7 +292,15 @@ router.put('/:id',
         }
       }
 
-      await user.update(updateData);
+      const mappedUpdateData = {};
+
+      if (updateData.name) mappedUpdateData.nome = updateData.name;
+      if (updateData.email) mappedUpdateData.email = updateData.email.toLowerCase();
+      if (updateData.password) mappedUpdateData.senha = updateData.password;
+      if (updateData.role) mappedUpdateData.role = updateData.role;
+      if (updateData.isActive !== undefined) mappedUpdateData.isActive = updateData.isActive;
+
+      await user.update(mappedUpdateData);
       
       res.success(user, 'Usuário atualizado com sucesso');
     } catch (error) {

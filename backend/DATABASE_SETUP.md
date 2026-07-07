@@ -1,186 +1,124 @@
-# Configuração do Banco de Dados PostgreSQL
+# Configuracao do Banco de Dados PostgreSQL
 
-## Pré-requisitos
+Este backend usa PostgreSQL somente quando `ENABLE_DATABASE=true`.
 
-### 1. Instalar PostgreSQL
+## Variaveis
 
-**Windows:**
-- Baixe o PostgreSQL em: https://www.postgresql.org/download/windows/
-- Execute o instalador e siga as instruções
-- Anote a senha do usuário `postgres` durante a instalação
-
-**Linux (Ubuntu/Debian):**
-```bash
-sudo apt update
-sudo apt install postgresql postgresql-contrib
-sudo systemctl start postgresql
-sudo systemctl enable postgresql
-```
-
-**macOS:**
-```bash
-brew install postgresql
-brew services start postgresql
-```
-
-### 2. Verificar Instalação
-
-```bash
-# Verificar se o PostgreSQL está rodando
-psql --version
-
-# Conectar ao PostgreSQL (Windows)
-psql -U postgres
-
-# Conectar ao PostgreSQL (Linux/macOS)
-sudo -u postgres psql
-```
-
-## Configuração do Projeto
-
-### 1. Configurar Variáveis de Ambiente
-
-Edite o arquivo `.env` na raiz do projeto backend:
+Use estes nomes, que sao os nomes lidos pela aplicacao Express atual:
 
 ```env
-# Banco de dados
 ENABLE_DATABASE=true
-
-# Configurações do PostgreSQL
 DB_HOST=localhost
 DB_PORT=5432
-DB_USERNAME=postgres
-DB_PASSWORD=sua_senha_aqui
-DB_NAME=agua_ouro_preto
+DB_USER=postgres
+DB_PASS=sua_senha
+DB_NAME=monitor_agua
 ```
 
-### 2. Executar Script de Configuração
+## Setup
 
 ```bash
-# Navegar para o diretório backend
 cd backend
-
-# Instalar dependências (se ainda não instalou)
 npm install
-
-# Executar configuração do banco
+cp .env.example .env
 npm run db:setup
 ```
 
-### 3. Verificar Configuração
+O script `npm run db:setup`:
 
-O script irá:
-- ✅ Criar o banco de dados `agua_ouro_preto`
-- ✅ Criar as tabelas `users` e `neighborhood_status`
-- ✅ Inserir dados de exemplo
-- ✅ Criar usuário administrador padrão
+- conecta no banco administrativo `postgres`;
+- cria o banco `monitor_agua`, se ele ainda nao existir;
+- executa `database/init.sql`;
+- cria as tabelas `users`, `neighborhood_status` e `status_history`;
+- insere um usuario administrador inicial;
+- carrega os bairros oficiais do Anexo VII a partir de `data/neighborhoods.joao-monlevade.json`.
 
-## Usuário Administrador Padrão
+## Usuario Administrador Inicial
 
-```
-Email: admin@aguaouropreto.com
+O seed em `database/init.sql` cria:
+
+```text
+Email: rafaelsuzuki@outlook.com.br
 Senha: admin123
 ```
 
-**⚠️ IMPORTANTE:** Altere a senha padrão em produção!
+Altere a senha antes de usar em qualquer ambiente real.
 
 ## Estrutura do Banco
 
-### Tabela `users`
-- `id` - Chave primária (SERIAL)
-- `nome` - Nome do usuário (VARCHAR)
-- `email` - Email único (VARCHAR)
-- `senha` - Senha hash (VARCHAR)
-- `role` - Papel: 'admin' ou 'user' (VARCHAR)
-- `created_at` - Data de criação (TIMESTAMP)
-- `updated_at` - Data de atualização (TIMESTAMP)
+### users
 
-### Tabela `neighborhood_status`
-- `id` - Chave primária (SERIAL)
-- `bairro` - Nome do bairro (VARCHAR)
-- `status` - Status: 'normal', 'intermitente', 'falta' (VARCHAR)
-- `created_at` - Data de criação (TIMESTAMP)
-- `updated_at` - Data de atualização (TIMESTAMP)
+- `id`
+- `nome`
+- `email`
+- `senha`
+- `role`
+- `created_at`
+- `updated_at`
 
-## Comandos Úteis
+Roles validas: `admin`, `operator`, `user`.
 
-### Scripts NPM
-```bash
-# Configurar banco pela primeira vez
-npm run db:setup
+### neighborhood_status
 
-# Recriar banco (apaga dados existentes)
-npm run db:reset
+- `id`
+- `bairro`
+- `status`
+- `latitude`
+- `longitude`
+- `created_at`
+- `updated_at`
 
-# Iniciar aplicação
-npm run start:dev
-```
+### status_history
 
-### Comandos PostgreSQL
+- `id`
+- `neighborhood_id`
+- `status`
+- `changed_at`
+- `changed_by`
+- `source`
+- `notes`
+
+## Comandos PostgreSQL Uteis
+
 ```sql
--- Conectar ao banco
-\c agua_ouro_preto
-
--- Listar tabelas
+\c monitor_agua
 \dt
-
--- Ver estrutura de uma tabela
-\d users
-
--- Consultar usuários
 SELECT * FROM users;
-
--- Consultar status dos bairros
 SELECT * FROM neighborhood_status;
+SELECT * FROM status_history;
 ```
-
-## Solução de Problemas
-
-### Erro de Conexão
-```
-ERROR: connection refused
-```
-**Solução:**
-1. Verifique se o PostgreSQL está rodando
-2. Confirme host, porta e credenciais no `.env`
-3. Teste conexão manual: `psql -h localhost -U postgres`
-
-### Erro de Permissão
-```
-ERROR: permission denied to create database
-```
-**Solução:**
-1. Use um usuário com privilégios de superusuário
-2. Ou crie o banco manualmente:
-   ```sql
-   CREATE DATABASE agua_ouro_preto;
-   GRANT ALL PRIVILEGES ON DATABASE agua_ouro_preto TO seu_usuario;
-   ```
-
-### Erro de Autenticação
-```
-ERROR: password authentication failed
-```
-**Solução:**
-1. Verifique a senha no arquivo `.env`
-2. Confirme o método de autenticação no `pg_hba.conf`
 
 ## Backup e Restore
 
-### Fazer Backup
 ```bash
-pg_dump -U postgres -h localhost agua_ouro_preto > backup.sql
+pg_dump -U postgres -h localhost monitor_agua > backup.sql
+psql -U postgres -h localhost monitor_agua < backup.sql
 ```
 
-### Restaurar Backup
-```bash
-psql -U postgres -h localhost agua_ouro_preto < backup.sql
+## Solucao de Problemas
+
+Se a API subir em modo mock, confira se `ENABLE_DATABASE=true`.
+
+Se houver erro de senha, confira `DB_PASS`.
+
+Se o banco nao existir, rode `npm run db:setup` ou crie manualmente:
+
+```sql
+CREATE DATABASE monitor_agua;
 ```
 
-## Próximos Passos
+## Bairros Oficiais
 
-Após configurar o banco:
-1. Execute `npm run start:dev`
-2. Acesse http://localhost:3001/api/health
-3. Teste as rotas da API
-4. Configure o frontend para conectar à API
+Para conferir e sincronizar a lista oficial do Anexo VII:
+
+```bash
+npm run neighborhoods:validate
+npm run neighborhoods:upsert -- --delete-extras
+npm run neighborhoods:check
+```
+
+Para atualizar coordenadas aproximadas a partir do geocodificador publico antes da revisao visual:
+
+```bash
+npm run neighborhoods:geocode -- --write
+```

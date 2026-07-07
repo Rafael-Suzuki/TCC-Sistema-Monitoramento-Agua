@@ -16,7 +16,8 @@ function generateToken(user) {
     id: user.id,
     email: user.email,
     role: user.role,
-    name: user.name,
+    name: user.name || user.nome,
+    nome: user.nome || user.name,
   };
 
   const secret = process.env.JWT_SECRET || 'fallback_secret_key';
@@ -38,8 +39,6 @@ function verifyToken(token) {
  * Requer token válido para prosseguir
  */
 function requireAuth(req, res, next) {
-  console.log('=== REQUIRE AUTH MIDDLEWARE ===');
-  console.log('Authorization header:', req.headers.authorization);
   try {
     // Extrair token do header Authorization
     const authHeader = req.headers.authorization;
@@ -77,6 +76,7 @@ function requireAuth(req, res, next) {
       email: decoded.email,
       role: decoded.role,
       name: decoded.name,
+      nome: decoded.nome || decoded.name,
     };
 
     // Adicionar token à requisição para possível uso posterior
@@ -152,6 +152,7 @@ function optionalAuth(req, res, next) {
       email: decoded.email,
       role: decoded.role,
       name: decoded.name,
+      nome: decoded.nome || decoded.name,
     };
     req.token = token;
 
@@ -334,11 +335,15 @@ async function loginUser(email, password) {
     const User = createUserModel(sequelize);
     const user = await User.findOne({
       where: { email },
-      attributes: ['id', 'nome', 'email', 'senha', 'role', 'created_at']
+      attributes: ['id', 'nome', 'email', 'senha', 'role', 'isActive', 'createdAt', 'updatedAt']
     });
     
     if (!user) {
       throw new Error('Credenciais inválidas');
+    }
+
+    if (!user.isActive) {
+      throw new Error('Conta desativada');
     }
 
     if (!password || !user.senha) {

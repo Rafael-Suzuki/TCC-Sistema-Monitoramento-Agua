@@ -17,7 +17,7 @@ const analyticsInstantController = require('./controllers/analytics-instant.cont
 
 /**
  * Aplicação Express.js para sistema de monitoramento de água
- * Migrado do NestJS para Express com CommonJS
+ * Aplicação Express com CommonJS
  */
 
 // Criar aplicação Express
