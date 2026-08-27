@@ -55,7 +55,11 @@ function responseInterceptor(options = {}) {
 
     // Método auxiliar para sucesso
     res.success = function(data, message = 'Operação realizada com sucesso') {
-      return res.status(200).json({
+      const statusCode = res.statusCode >= 200 && res.statusCode < 400
+        ? res.statusCode
+        : 200;
+
+      return res.status(statusCode).json({
         success: true,
         message,
         data,

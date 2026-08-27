@@ -4,6 +4,7 @@ const { validateBody, validateParams, validateQuery, projectSchemas, commonSchem
 const { database } = require('../database/database');
 const { createNeighborhoodStatusModel } = require('../models/neighborhood-status.model');
 const { requireAuth, requireOperator } = require('../middleware/jwt.auth');
+const { StatusService } = require('../status/status.service');
 
 /**
  * Controller de status dos bairros - Express Router
@@ -38,8 +39,6 @@ router.get('/',
     ...commonSchemas.searchFields,
     sortBy: Joi.string().valid('bairro', 'status', 'createdAt', 'updatedAt').default('updatedAt'),
     status: Joi.string().valid('normal', 'intermitente', 'falta', 'sem_informacao').optional(),
-    priority: Joi.string().valid('baixa', 'media', 'alta', 'critica'),
-    isResolved: Joi.boolean(),
     neighborhood: Joi.string(),
   })),
   async (req, res) => {
@@ -142,13 +141,11 @@ router.get('/',
       }
 
       // Lógica real com banco de dados
-      const { page = 1, limit = 1000, q, status, priority, isResolved, neighborhood, sort = 'desc', sortBy = 'updatedAt' } = req.query;
+      const { page = 1, limit = 1000, q, status, neighborhood, sort = 'desc', sortBy = 'updatedAt' } = req.query;
       const direction = sort.toUpperCase();
       
       const whereClause = {};
       if (status) whereClause.status = status;
-      if (priority) whereClause.priority = priority;
-      if (isResolved !== undefined) whereClause.isResolved = isResolved === 'true';
       
       // Busca por texto
       if (q || neighborhood) {
@@ -156,7 +153,6 @@ router.get('/',
         const searchTerm = q || neighborhood;
         whereClause[Op.or] = [
           { bairro: { [Op.iLike]: `%${searchTerm}%` } },
-          { description: { [Op.iLike]: `%${searchTerm}%` } },
         ];
       }
 
@@ -205,17 +201,14 @@ router.get('/summary', async (req, res) => {
     }
 
     const summary = await NeighborhoodStatus.getStatusSummary();
-    const totalUnresolved = await NeighborhoodStatus.count({ where: { isResolved: false } });
-    const criticalIssues = await NeighborhoodStatus.count({ 
-      where: { 
-        priority: 'critica',
-        isResolved: false 
-      } 
-    });
+    const normal = summary.normal || 0;
+    const total = Object.values(summary).reduce((acc, count) => acc + count, 0);
+    const totalUnresolved = total - normal;
+    const criticalIssues = summary.falta || 0;
 
     const result = {
       ...summary,
-      total: Object.values(summary).reduce((acc, count) => acc + count, 0),
+      total,
       unresolved: totalUnresolved,
       critical: criticalIssues,
     };
@@ -256,16 +249,7 @@ router.get('/:id',
         return res.success(mockStatus, 'Status encontrado');
       }
 
-      const status = await NeighborhoodStatus.findByPk(id, {
-        include: [
-          {
-            model: database.getModel('User'),
-            as: 'reporter',
-            attributes: ['id', 'name', 'email'],
-            required: false,
-          },
-        ],
-      });
+      const status = await NeighborhoodStatus.findByPk(id);
 
       if (!status) {
         return res.error('Status não encontrado', 404);
@@ -289,7 +273,7 @@ router.post('/',
   async (req, res) => {
     try {
       initializeStatusModel();
-      const { bairro, status, description, priority, estimatedRepairTime } = req.body;
+      const { bairro, status } = req.body;
       const reportedBy = req.user?.id; // Vem do middleware de autenticação
 
       // Se banco estiver desabilitado, simular criação
@@ -298,11 +282,7 @@ router.post('/',
           id: '550e8400-e29b-41d4-a716-' + Date.now(),
           bairro,
           status,
-          description,
-          priority: priority || 'media',
-          isResolved: false,
           reportedBy: reportedBy || '550e8400-e29b-41d4-a716-446655440001',
-          estimatedRepairTime,
           resolvedAt: null,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
@@ -310,15 +290,8 @@ router.post('/',
         return res.status(201).success(mockStatus, 'Status criado com sucesso');
       }
 
-      // Criar status
-      const newStatus = await NeighborhoodStatus.createReport({
-      bairro,
-      status,
-      description,
-      priority,
-      estimatedRepairTime,
-      reportedBy: req.user?.id,
-    });
+      const statusService = new StatusService();
+      const newStatus = await statusService.create({ bairro, status });
       
       res.status(201).success(newStatus, 'Status criado com sucesso');
     } catch (error) {
@@ -326,6 +299,9 @@ router.post('/',
       
       if (error.name === 'SequelizeValidationError') {
         return res.error('Dados inválidos', 422, error.errors);
+      }
+      if (error.message?.startsWith('Já existe status cadastrado')) {
+        return res.error(error.message, 409);
       }
       
       res.error('Erro ao criar status', 500);
@@ -362,22 +338,8 @@ router.put('/:id',
         return res.error('Status não encontrado', 404);
       }
 
-      // Usar o método update do service que registra histórico
-      const { StatusService } = require('../status/status.service');
-      
-      // Se o status está sendo alterado, usar o método que registra histórico
-      if (updateData.status && updateData.status !== status.status) {
-        // Garantir que o banco esteja inicializado antes de usar o StatusService
-        if (!database.getSequelize()) {
-          await database.initialize();
-        }
-        
-        const statusService = new StatusService();
-        await statusService.update(id, updateData, req.user?.id);
-      } else {
-        // Para outras atualizações, usar o método padrão do Sequelize
-        await status.update(updateData);
-      }
+      const statusService = new StatusService();
+      await statusService.update(id, updateData, req.user?.id);
       
       // Buscar o status atualizado
       const updatedStatus = await NeighborhoodStatus.findByPk(id);
@@ -388,6 +350,9 @@ router.put('/:id',
       
       if (error.name === 'SequelizeValidationError') {
         return res.error('Dados inválidos', 422, error.errors);
+      }
+      if (error.message?.startsWith('Já existe status cadastrado')) {
+        return res.error(error.message, 409);
       }
       
       res.error('Erro ao atualizar status', 500);
@@ -416,9 +381,11 @@ router.post('/:id/resolve',
         return res.error('Status não encontrado', 404);
       }
 
-      await status.markAsResolved();
+      const statusService = new StatusService();
+      await statusService.update(id, { status: 'normal' }, req.user?.id);
+      const updatedStatus = await NeighborhoodStatus.findByPk(id);
       
-      res.success(status, 'Status marcado como resolvido');
+      res.success(updatedStatus, 'Status marcado como resolvido');
     } catch (error) {
       console.error('Erro ao resolver status:', error);
       res.error('Erro ao resolver status', 500);
@@ -447,9 +414,11 @@ router.post('/:id/unresolve',
         return res.error('Status não encontrado', 404);
       }
 
-      await status.markAsUnresolved();
+      const statusService = new StatusService();
+      await statusService.update(id, { status: 'sem_informacao' }, req.user?.id);
+      const updatedStatus = await NeighborhoodStatus.findByPk(id);
       
-      res.success(status, 'Status marcado como não resolvido');
+      res.success(updatedStatus, 'Status marcado como não resolvido');
     } catch (error) {
       console.error('Erro ao marcar status como não resolvido:', error);
       res.error('Erro ao marcar status como não resolvido', 500);

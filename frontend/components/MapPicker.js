@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
 // Import Leaflet CSS only on client side
@@ -31,6 +31,19 @@ const MapPicker = ({ initialLatLng = null, onPick, disabled = false }) => {
   const [inputLat, setInputLat] = useState(initialLatLng ? initialLatLng[0].toString() : '');
   const [inputLng, setInputLng] = useState(initialLatLng ? initialLatLng[1].toString() : '');
   const markerRef = useRef(null);
+  const markerIcon = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+
+    const L = require('leaflet');
+    return new L.DivIcon({
+      className: 'coordinate-picker-marker',
+      html: '<span class="coordinate-picker-marker__pin"></span><span class="coordinate-picker-marker__shadow"></span>',
+      iconSize: [32, 42],
+      iconAnchor: [16, 38],
+    });
+  }, []);
 
   useEffect(() => {
     if (initialLatLng && initialLatLng.length === 2) {
@@ -128,6 +141,7 @@ const MapPicker = ({ initialLatLng = null, onPick, disabled = false }) => {
           <Marker
             position={position}
             draggable={true}
+            icon={markerIcon}
             ref={markerRef}
             eventHandlers={{
               dragend: handleMarkerDrag,

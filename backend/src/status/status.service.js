@@ -116,24 +116,31 @@ class StatusService {
    * @returns {Promise<NeighborhoodStatus>} - Status criado
    */
   async create(createStatusDto) {
+    this.initializeModel();
+
+    if (!this.neighborhoodStatusModel) {
+      throw new Error('Modelo NeighborhoodStatus não inicializado');
+    }
+
     const { bairro, status } = createStatusDto;
+    const bairroName = bairro.trim();
 
     // Verificar se já existe status para este bairro
     const existingStatus = await this.neighborhoodStatusModel.findOne({
       where: {
         bairro: {
-          [Op.iLike]: bairro,
+          [Op.iLike]: bairroName,
         },
       },
     });
 
     if (existingStatus) {
-      throw new Error(`Já existe status cadastrado para o bairro '${bairro}'`);
+      throw new Error(`Já existe status cadastrado para o bairro '${bairroName}'`);
     }
 
     // Criar o status
     const newStatus = await this.neighborhoodStatusModel.create({
-      bairro,
+      bairro: bairroName,
       status: status || 'sem_informacao',
     });
 
@@ -148,6 +155,17 @@ class StatusService {
    * @returns {Promise<NeighborhoodStatus>} - Status atualizado
    */
   async update(id, updateStatusDto, userId = null) {
+    this.initializeModel();
+
+    if (!this.neighborhoodStatusModel) {
+      throw new Error('Modelo NeighborhoodStatus não inicializado');
+    }
+
+    const normalizedUpdate = { ...updateStatusDto };
+    if (normalizedUpdate.bairro) {
+      normalizedUpdate.bairro = normalizedUpdate.bairro.trim();
+    }
+
     const status = await this.neighborhoodStatusModel.findByPk(id);
 
     if (!status) {
@@ -155,34 +173,34 @@ class StatusService {
     }
 
     // Verificar se o bairro já existe (se estiver sendo alterado)
-    if (updateStatusDto.bairro && updateStatusDto.bairro !== status.bairro) {
+    if (normalizedUpdate.bairro && normalizedUpdate.bairro !== status.bairro) {
       const existingStatus = await this.neighborhoodStatusModel.findOne({
         where: {
           bairro: {
-            [Op.iLike]: updateStatusDto.bairro,
+            [Op.iLike]: normalizedUpdate.bairro,
           },
           id: { [Op.ne]: id },
         },
       });
 
       if (existingStatus) {
-        throw new Error(`Já existe status cadastrado para o bairro '${updateStatusDto.bairro}'`);
+        throw new Error(`Já existe status cadastrado para o bairro '${normalizedUpdate.bairro}'`);
       }
     }
 
     // Registrar histórico se o status está sendo alterado
-    if (updateStatusDto.status && updateStatusDto.status !== status.status) {
+    if (normalizedUpdate.status && normalizedUpdate.status !== status.status) {
       await this.recordStatusHistory({
         neighborhood_id: id,
-        status: updateStatusDto.status,
+        status: normalizedUpdate.status,
         changed_by: userId,
         source: 'manual',
-        notes: `Status alterado de '${status.status}' para '${updateStatusDto.status}'`
+        notes: `Status alterado de '${status.status}' para '${normalizedUpdate.status}'`
       });
     }
 
     // Atualizar o status
-    await status.update(updateStatusDto);
+    await status.update(normalizedUpdate);
 
     return status.toJSON();
   }

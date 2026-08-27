@@ -239,18 +239,15 @@ const projectSchemas = {
       'any.required': 'Nome do bairro é obrigatório',
     }),
     status: Joi.string().valid('normal', 'intermitente', 'falta', 'sem_informacao').required(),
-    description: Joi.string().max(500).allow('', null),
-    priority: Joi.string().valid('baixa', 'media', 'alta', 'critica').default('media'),
-    estimatedRepairTime: Joi.date().iso().greater('now'),
   }),
 
   // Schema para atualização de status de bairro
   updateNeighborhoodStatus: Joi.object({
+    bairro: Joi.string().min(2).max(100).messages({
+      'string.min': 'Nome do bairro deve ter pelo menos 2 caracteres',
+      'string.max': 'Nome do bairro deve ter no máximo 100 caracteres',
+    }),
     status: Joi.string().valid('normal', 'intermitente', 'falta', 'sem_informacao'),
-    description: Joi.string().max(500).allow('', null),
-    priority: Joi.string().valid('baixa', 'media', 'alta', 'critica'),
-    estimatedRepairTime: Joi.date().iso(),
-    isResolved: Joi.boolean(),
   }).min(1),
 };
 
