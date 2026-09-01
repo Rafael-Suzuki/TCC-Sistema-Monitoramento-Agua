@@ -4,7 +4,8 @@ const { Pool } = require('pg');
 require('dotenv').config();
 
 const dataPath = path.join(__dirname, '..', 'data', 'neighborhoods.joao-monlevade.json');
-const backupPath = path.join(__dirname, '..', 'data', `neighborhood-status-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+const backupDirectory = path.join(__dirname, '..', '..', 'local-only', 'backups');
+const backupPath = path.join(backupDirectory, `neighborhood-status-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
 
 const pool = new Pool({
   user: process.env.DB_USER || 'postgres',
@@ -50,6 +51,7 @@ async function upsertNeighborhoodsFromData(options = {}) {
     );
 
     if (deleteExtras) {
+      fs.mkdirSync(backupDirectory, { recursive: true });
       fs.writeFileSync(backupPath, `${JSON.stringify(existingRows.rows, null, 2)}\n`, 'utf8');
       console.log(`Backup antes da limpeza: ${backupPath}`);
     }

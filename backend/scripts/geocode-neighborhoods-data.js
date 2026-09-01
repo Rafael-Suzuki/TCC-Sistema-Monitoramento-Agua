@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const dataPath = path.join(__dirname, '..', 'data', 'neighborhoods.joao-monlevade.json');
-const cachePath = path.join(__dirname, '..', 'data', 'geocoding-cache.json');
+const cachePath = path.join(__dirname, '..', '..', 'local-only', 'cache', 'geocoding-cache.json');
 
 const USER_AGENT = 'monitor-agua-joao-monlevade-dev/1.0 (local geocoding review)';
 const SEARCH_DELAY_MS = 1100;
@@ -38,6 +38,7 @@ function loadJson(filePath, fallback) {
 }
 
 function saveJson(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 

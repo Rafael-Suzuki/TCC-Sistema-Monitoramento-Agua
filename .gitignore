@@ -22,7 +22,9 @@ pids
 *.pid
 *.seed
 *.pid.lock
-backend/data/neighborhood-status-backup-*.json
+
+# Workspace-local archives, caches and backups
+/local-only/
 
 # Coverage directory used by tools like istanbul
 coverage/

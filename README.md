@@ -1,72 +1,101 @@
-# Sistema de Monitoramento de Agua - Joao Monlevade
+# Sistema de Monitoramento de Abastecimento de Agua
 
-Sistema web para consulta do status atual do abastecimento de agua nos bairros de Joao Monlevade - MG. O projeto possui uma API Express.js, banco PostgreSQL opcional e frontend Next.js com mapa interativo.
+Aplicacao web desenvolvida para monitorar e consultar a situacao do abastecimento de agua nos bairros de Joao Monlevade, Minas Gerais.
 
-![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)
-![React](https://img.shields.io/badge/React-18-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12+-blue.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+O sistema disponibiliza um mapa publico com o status atual de cada bairro e uma area administrativa para gerenciamento dos dados, acompanhamento de indicadores e geracao de relatorio em Excel.
 
-## Funcionalidades Principais
+## Objetivo
 
-- **Mapa interativo**: exibicao dos bairros cadastrados com marcadores no mapa.
-- **Consulta publica**: visualizacao publica do status atual por bairro.
-- **Autenticacao JWT**: login para usuarios autorizados.
-- **Dashboard administrativo**: gerenciamento de bairros, usuarios, status e coordenadas.
-- **Coordenadas editaveis**: administradores/operadores podem gravar latitude e longitude no banco.
-- **Analytics**: metricas e ranking baseados em historico de mudancas de status.
-- **Interface responsiva**: frontend em Next.js com Tailwind CSS.
+Centralizar as informacoes sobre o abastecimento de agua por bairro e fornecer dados objetivos para apoiar o acompanhamento operacional e administrativo.
 
-## Tecnologias Utilizadas
+O sistema diferencia quatro situacoes:
 
-### Frontend
+- `normal`: abastecimento sem problema informado.
+- `intermitente`: abastecimento irregular.
+- `falta`: bairro sem abastecimento de agua.
+- `sem_informacao`: nao existe informacao atual confirmada.
 
-- **Next.js 14**
-- **React 18**
-- **React-Leaflet 4.2**
-- **Leaflet 1.9**
-- **Tailwind CSS 3.3**
-- **Axios 1.6**
-- **Heroicons 2.0**
-- **js-cookie 3.0**
+## Funcionalidades
 
-### Backend
+- Mapa publico com os bairros e seus respectivos status.
+- Consulta e pesquisa de bairros.
+- Login com autenticacao JWT.
+- Cadastro, edicao e exclusao de bairros.
+- Atualizacao do status de abastecimento.
+- Cadastro e ajuste de latitude e longitude pelo mapa.
+- Gerenciamento de usuarios e perfis de acesso.
+- Registro do historico de alteracoes de status.
+- Analises por periodo, bairro e tipo de ocorrencia.
+- Indicadores de incidentes, downtime, MTTR e disponibilidade.
+- Ranking dos bairros mais afetados.
+- Serie temporal de incidentes.
+- Relatorio administrativo em Excel.
 
-- **Express.js 4.18**
-- **PostgreSQL**
-- **Sequelize 6.33**
-- **JWT 9.0**
-- **Bcrypt 5.1**
-- **Helmet 7.0**
-- **Joi 17.11**
-- **CORS 2.8**
+## Analises e Relatorio
 
-### Desenvolvimento
+O painel de analises permite selecionar:
 
-- **ESLint 8**
-- **Prettier 3**
-- **Jest 29.5**
-- **Nodemon 3**
-- **dotenv 16**
+- Ultimas 24 horas.
+- Ultimos 7 dias.
+- Ultimos 30 dias.
+- Periodo personalizado.
+- Bairro especifico.
+- Intermitencia ou falta de agua.
 
-## Instalacao e Execucao
+As metricas consideram o historico de mudancas de status gravado no PostgreSQL. O relatorio Excel utiliza os mesmos filtros selecionados no painel e possui somente estas tres abas:
 
-### Pre-requisitos
+1. Historico de incidentes.
+2. Ranking por incidentes.
+3. Ranking por downtime.
 
-- Node.js 18+
-- PostgreSQL 12+
-- npm
+## Perfis de Acesso
+
+| Perfil | Permissoes |
+| --- | --- |
+| Administrador | Gerencia usuarios, bairros, status e coordenadas; consulta analises e gera Excel. |
+| Operador | Consulta usuarios; gerencia bairros, status e coordenadas; consulta analises e gera Excel. |
+| Usuario | Possui autenticacao sem permissoes administrativas ou operacionais. |
+
+## Tecnologias
+
+| Camada | Tecnologias principais |
+| --- | --- |
+| Frontend | Next.js 14, React 18, React-Leaflet, Leaflet, Tailwind CSS, Axios e Heroicons. |
+| Backend | Node.js, Express.js, PostgreSQL, Sequelize, JWT, Joi e ExcelJS. |
+| Qualidade | Jest, Supertest, ESLint e Prettier. |
+
+## Requisitos
+
+- Node.js 18 ou superior.
+- PostgreSQL.
+- npm.
+
+O PostgreSQL e necessario para o funcionamento completo, incluindo persistencia, historico, analises e relatorios. O modo sem banco deve ser utilizado apenas para demonstracoes limitadas com dados mock.
+
+## Instalacao
 
 ### Backend
 
 ```bash
 cd backend
 npm install
+```
+
+Crie o arquivo `backend/.env` a partir de `backend/.env.example`.
+
+No PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+No Linux ou macOS:
+
+```bash
 cp .env.example .env
 ```
 
-Configure o `.env` do backend seguindo o padrao usado pela aplicacao atual:
+Configuracao principal:
 
 ```env
 NODE_ENV=development
@@ -80,7 +109,7 @@ DB_USER=postgres
 DB_PASS=sua_senha
 DB_NAME=monitor_agua
 
-JWT_SECRET=seu_jwt_secret_seguro
+JWT_SECRET=defina_uma_chave_segura
 JWT_EXPIRES_IN=24h
 ```
 
@@ -90,190 +119,109 @@ Crie e inicialize o banco:
 npm run db:setup
 ```
 
-Execute o backend:
+Inicie o backend:
 
 ```bash
 npm run start:dev
 ```
-
-Observacao: se `ENABLE_DATABASE` nao for `true`, a API sobe em modo mock e nao usa o PostgreSQL.
 
 ### Frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env
 ```
 
-Configure a URL da API:
+Crie o arquivo `frontend/.env` a partir de `frontend/.env.example` e configure:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:3001/api
 ```
 
-Execute o frontend:
+Inicie o frontend:
 
 ```bash
 npm run dev
 ```
 
-### Acesso
+## Enderecos Locais
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:3001/api
-- Health check: http://localhost:3001/api/health
+- Aplicacao: `http://localhost:3000`
+- API: `http://localhost:3001/api`
+- Verificacao da API: `http://localhost:3001/api/health`
 
 ## Banco de Dados e Bairros
 
-O setup principal cria o banco `monitor_agua`, as tabelas `users`, `neighborhood_status` e `status_history`, e carrega a lista oficial de bairros baseada no Anexo VII da metodologia do Plano Diretor.
+O comando `npm run db:setup`:
 
-A base versionada fica em `backend/data/neighborhoods.joao-monlevade.json`. Ela contem 82 bairros oficiais do Anexo VII, suas regioes de planejamento, aliases de revisao e coordenadas aproximadas quando encontradas em fonte publica de geocodificacao.
+- Cria o banco definido em `DB_NAME`, quando necessario.
+- Cria as tabelas `users`, `neighborhood_status` e `status_history`.
+- Configura indices e estruturas auxiliares.
+- Cria o usuario administrador inicial do ambiente de desenvolvimento.
+- Carrega a base versionada de bairros.
 
-Para persistir coordenadas corretas no banco, o fluxo existente e:
+A base principal esta em `backend/data/neighborhoods.joao-monlevade.json` e possui 82 bairros e localidades baseados no Anexo VII da metodologia do Plano Diretor de Joao Monlevade.
 
-1. Garantir que o bairro exista na tabela `neighborhood_status`.
-2. Acessar o dashboard autenticado.
-3. Usar a acao de editar coordenadas, que chama `PUT /api/status/:id/coords`.
-4. A partir dai, o mapa passa a usar as coordenadas salvas no banco para aquele bairro.
+As coordenadas obtidas automaticamente pelo Nominatim/OpenStreetMap sao pontos iniciais. A localizacao definitiva deve ser revisada e ajustada pelo dashboard.
 
-As coordenadas carregadas automaticamente sao pontos iniciais para revisao visual. A posicao definitiva deve ser ajustada no dashboard quando necessario.
+> Para a versao final do TCC, inclua a referencia bibliografica completa do documento utilizado como fonte do Anexo VII.
 
-## Status de Abastecimento
-
-O modelo ativo usa quatro status:
-
-- `normal`: abastecimento normal.
-- `intermitente`: abastecimento intermitente.
-- `falta`: falta de agua.
-- `sem_informacao`: sem informacao atual.
-
-## Perfis de Usuario
-
-- `admin`: acesso administrativo.
-- `operator`: pode atualizar coordenadas de bairros.
-- `user`: usuario autenticado comum.
-
-## Estrutura do Projeto
+## Estrutura Principal
 
 ```text
 backend/
+  data/                 # Base versionada dos bairros
+  database/             # Criacao do banco e migracoes SQL
+  scripts/              # Setup, validacao e sincronizacao de dados
   src/
-    controllers/       # Rotas Express da API
-    database/          # Conexao Sequelize
-    interceptors/      # Logging e padronizacao de resposta
-    middleware/        # JWT e autorizacao
-    models/            # Modelos Sequelize ativos
-    pipes/             # Validacao Joi
-    status/            # Servico de status e historico
-    common/            # Utilitarios compartilhados
-  database/            # SQL de criacao/init/migrations
-  scripts/             # Setup do banco
-  package.json
+    analytics/          # Calculos, rankings e relatorio Excel
+    common/             # Utilitarios compartilhados
+    controllers/        # Rotas da API
+    database/           # Conexao com PostgreSQL
+    interceptors/       # Logging e padronizacao de respostas
+    middleware/         # Autenticacao e autorizacao
+    models/             # Modelos Sequelize
+    pipes/              # Validacao de requisicoes
+    status/             # Regras de status e historico
 
 frontend/
-  components/          # Mapa e seletor de coordenadas
-  pages/               # Paginas Next.js
-  public/leaflet/      # Assets do Leaflet
-  styles/              # CSS global
-  package.json
+  components/           # Mapa e selecao de coordenadas
+  pages/                # Paginas publicas e administrativas
+  public/leaflet/       # Icones utilizados pelo mapa
+  styles/               # Estilos globais
+
+local-only/             # Backups e arquivos locais ignorados pelo Git
 ```
 
-## Scripts Disponiveis
+## API Principal
 
-### Backend
+- `POST /api/auth/login`: autenticacao.
+- `GET /api/auth/me`: dados do usuario autenticado.
+- `GET /api/status`: consulta publica dos bairros.
+- `/api/status`: gerenciamento de bairros, status e coordenadas.
+- `/api/users`: gerenciamento de usuarios.
+- `/api/analytics`: indicadores, rankings e serie temporal.
+- `GET /api/analytics/reports/administrative.xlsx`: relatorio Excel.
+- `GET /api/health`: verificacao da API e da conexao com o banco.
+
+As rotas de gerenciamento e analises exigem autenticacao e respeitam o perfil do usuario.
+
+## Testes
+
+Os testes automatizados do backend cobrem os calculos historicos, filtros, rankings, downtime, MTTR, disponibilidade e a estrutura do relatorio Excel.
 
 ```bash
-npm start          # Inicia src/main.js
-npm run start:dev  # Desenvolvimento com nodemon
-npm run db:create  # Executa database/create_database.sql
-npm run db:setup   # Cria/inicializa banco e tabelas
-npm run db:reset   # Reexecuta setup do banco
-npm run neighborhoods:validate # Valida a base oficial versionada
-npm run neighborhoods:geocode -- --write # Atualiza coordenadas aproximadas no JSON
-npm run neighborhoods:upsert -- --delete-extras # Sincroniza o banco com a lista oficial
-npm run neighborhoods:check # Compara JSON oficial e banco
-npm run lint       # ESLint com --fix
-npm run format     # Prettier em src/**/*.js
-npm test           # Jest
-npm run test:watch # Jest watch
-npm run test:cov   # Jest coverage
+cd backend
+npm test
 ```
 
-### Frontend
+Para validar a compilacao do frontend:
 
 ```bash
-npm run dev
+cd frontend
 npm run build
-npm start
-npm run lint
 ```
 
-### Utilitarios do Backend
+## Arquivos Locais
 
-Os scripts abaixo existem na raiz de `backend/` e usam as variaveis `DB_USER`, `DB_PASS` e `DB_NAME`:
-
-- `insert-data.js`
-- `check-neighborhoods.js`
-- `clean-duplicates.js`
-- `populate-status-history.js`
-- `remove-maintenance-status.js`
-- `run-migration.js`
-- `auto-debug-ranking-final.js`
-
-## API Endpoints
-
-### Autenticacao
-
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `POST /api/auth/logout`
-
-### Status dos Bairros
-
-- `GET /api/status`
-- `GET /api/status/summary`
-- `GET /api/status/:id`
-- `POST /api/status`
-- `PUT /api/status/:id`
-- `POST /api/status/:id/resolve`
-- `POST /api/status/:id/unresolve`
-- `PUT /api/status/:id/coords`
-- `DELETE /api/status/:id`
-
-### Usuarios
-
-- `GET /api/users`
-- `GET /api/users/:id`
-- `POST /api/users`
-- `PUT /api/users/:id`
-- `POST /api/users/:id/activate`
-- `DELETE /api/users/:id`
-
-### Analytics
-
-- `GET /api/analytics/overview`
-- `GET /api/analytics/ranking`
-- `GET /api/analytics/timeseries/incidents`
-- `GET /api/analytics/reports/administrative.xlsx`
-- `GET /api/analytics-instant/overview`
-- `GET /api/analytics-instant/availability`
-
-### Sistema
-
-- `GET /api/health`
-- `GET /api`
-
-A listagem publica de bairros/status usa `/api/status`; nao ha uma rota separada para bairros.
-
-## Estado Atual
-
-- Backend Express ativo.
-- Frontend Next.js funcional para mapa publico, login e dashboard.
-- PostgreSQL opcional via `ENABLE_DATABASE=true`.
-- Coordenadas podem ser persistidas via dashboard/API.
-- Testes estao configurados no `package.json`, mas a base ainda precisa de arquivos de teste.
-
-## Licenca
-
-MIT, declarada em `backend/package.json`.
+Backups, caches, configuracoes de editor e utilitarios antigos ficam em `local-only/`. Essa pasta e ignorada pelo Git e nao faz parte do codigo distribuido pelo repositorio.
