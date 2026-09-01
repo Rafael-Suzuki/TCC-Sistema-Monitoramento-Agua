@@ -255,6 +255,7 @@ Os scripts abaixo existem na raiz de `backend/` e usam as variaveis `DB_USER`, `
 - `GET /api/analytics/overview`
 - `GET /api/analytics/ranking`
 - `GET /api/analytics/timeseries/incidents`
+- `GET /api/analytics/reports/administrative.xlsx`
 - `GET /api/analytics-instant/overview`
 - `GET /api/analytics-instant/availability`
 

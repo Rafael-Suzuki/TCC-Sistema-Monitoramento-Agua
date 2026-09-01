@@ -17,7 +17,14 @@ import {
   MapPinIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
-  ClockIcon
+  ClockIcon,
+  ArrowPathIcon,
+  FunnelIcon,
+  XCircleIcon,
+  QuestionMarkCircleIcon,
+  SignalIcon,
+  XMarkIcon,
+  ArrowDownTrayIcon
 } from '@heroicons/react/24/outline';
 import MapPicker from '../components/MapPicker';
 
@@ -44,22 +51,152 @@ const getApiErrorMessage = (error) => {
 
 const STATUS_REFRESH_INTERVAL_MS = 30000;
 
+const EMPTY_ANALYTICS_DATA = {
+  overview: null,
+  ranking: { by_incidents: [], by_downtime_min: [] },
+  timeseries: { granularity: 'day', points: [] }
+};
+
+const formatDateInputValue = (date) => {
+  const timezoneOffset = date.getTimezoneOffset() * 60 * 1000;
+  return new Date(date.getTime() - timezoneOffset).toISOString().split('T')[0];
+};
+
+const getDefaultCustomRange = () => {
+  const to = new Date();
+  const from = new Date(to.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+  return {
+    from: formatDateInputValue(from),
+    to: formatDateInputValue(to)
+  };
+};
+
+const getAnalyticsRange = (period, customRange) => {
+  const now = new Date();
+  let from;
+  let to = now;
+
+  if (period === 'custom') {
+    from = new Date(`${customRange.from}T00:00:00`);
+    const requestedTo = new Date(`${customRange.to}T23:59:59.999`);
+
+    if (Number.isNaN(from.getTime()) || Number.isNaN(requestedTo.getTime())) {
+      throw new Error('Informe as datas inicial e final do período personalizado.');
+    }
+
+    to = requestedTo > now ? now : requestedTo;
+  } else {
+    const periodInMilliseconds = {
+      '24h': 24 * 60 * 60 * 1000,
+      '7d': 7 * 24 * 60 * 60 * 1000,
+      '30d': 30 * 24 * 60 * 60 * 1000
+    }[period] || 7 * 24 * 60 * 60 * 1000;
+
+    from = new Date(now.getTime() - periodInMilliseconds);
+  }
+
+  if (from >= to) {
+    throw new Error('A data inicial deve ser anterior à data final.');
+  }
+
+  const durationInDays = (to.getTime() - from.getTime()) / (24 * 60 * 60 * 1000);
+  let granularity = 'month';
+
+  if (durationInDays <= 2) {
+    granularity = 'hour';
+  } else if (durationInDays <= 45) {
+    granularity = 'day';
+  } else if (durationInDays <= 180) {
+    granularity = 'week';
+  }
+
+  return { from, to, granularity };
+};
+
+const buildAnalyticsRequest = (filters) => {
+  const { from, to, granularity } = getAnalyticsRange(
+    filters.period,
+    filters.customRange
+  );
+  const query = new URLSearchParams({
+    from: from.toISOString(),
+    to: to.toISOString()
+  });
+
+  if (filters.neighborhoodId) {
+    query.set('neighborhoodId', filters.neighborhoodId);
+  }
+
+  if (filters.status) {
+    query.set('status', filters.status);
+  }
+
+  return { query: query.toString(), granularity };
+};
+
+const formatDuration = (minutes = 0) => {
+  const roundedMinutes = Math.max(0, Math.round(Number(minutes) || 0));
+
+  if (roundedMinutes < 60) {
+    return `${roundedMinutes} min`;
+  }
+
+  const days = Math.floor(roundedMinutes / 1440);
+  const hours = Math.floor((roundedMinutes % 1440) / 60);
+  const remainingMinutes = roundedMinutes % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h`;
+  }
+
+  return `${hours}h ${remainingMinutes}min`;
+};
+
+const formatTimeseriesLabel = (dateValue, granularity) => {
+  const date = new Date(dateValue);
+
+  if (granularity === 'hour') {
+    return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  if (granularity === 'month') {
+    return date.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+  }
+
+  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+};
+
+function AnalyticsMetricCard({ icon: Icon, iconClass, label, value, description }) {
+  return (
+    <div className="min-h-[112px] rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="flex items-start gap-3">
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-gray-50">
+          <Icon className={`h-5 w-5 ${iconClass}`} />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-gray-600">{label}</p>
+          <p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p>
+          {description && (
+            <p className="mt-1 text-xs leading-5 text-gray-500">{description}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [users, setUsers] = useState([]);
-  const [analytics, setAnalytics] = useState(null);
-  const [analyticsData, setAnalyticsData] = useState({
-    overview: {
-      availability_pct: 0,
-      incidents: { total: 0 },
-      mttr_min: 0,
-      now: { normal: 0, intermitente: 0, falta: 0, sem_informacao: 0 }
-    },
-    ranking: [],
-    timeseries: []
-  });
+  const [analyticsData, setAnalyticsData] = useState(EMPTY_ANALYTICS_DATA);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
-  const [analyticsPeriod, setAnalyticsPeriod] = useState('7d'); // 24h, 7d, 30d
+  const [analyticsExporting, setAnalyticsExporting] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState('');
+  const [analyticsPeriod, setAnalyticsPeriod] = useState('7d');
+  const [analyticsNeighborhoodId, setAnalyticsNeighborhoodId] = useState('');
+  const [analyticsStatus, setAnalyticsStatus] = useState('');
+  const [analyticsCustomRange, setAnalyticsCustomRange] = useState(getDefaultCustomRange);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('neighborhoods');
@@ -237,52 +374,37 @@ export default function Dashboard() {
     }
   };
 
-  // Função removida - usando fetchAnalyticsData que funciona corretamente
+  const fetchAnalyticsData = async (overrides = {}) => {
+    const filters = {
+      period: overrides.period ?? analyticsPeriod,
+      neighborhoodId: overrides.neighborhoodId ?? analyticsNeighborhoodId,
+      status: overrides.status ?? analyticsStatus,
+      customRange: overrides.customRange ?? analyticsCustomRange
+    };
 
-  // Função para buscar dados de análise com período
-  const fetchAnalyticsData = async (period = analyticsPeriod) => {
     setAnalyticsLoading(true);
+    setAnalyticsError('');
+
     try {
-      const token = Cookies.get('token');
-      
-      // Calcular datas baseado no período
-      const now = new Date();
-      const from = new Date();
-      
-      switch (period) {
-        case '24h':
-          from.setHours(now.getHours() - 24);
-          break;
-        case '7d':
-          from.setDate(now.getDate() - 7);
-          break;
-        case '30d':
-          from.setDate(now.getDate() - 30);
-          break;
-        default:
-          from.setDate(now.getDate() - 7);
-      }
-      
-      const fromISO = from.toISOString();
-      const toISO = now.toISOString();
-      
-      // Buscar dados em paralelo
+      const token = getStoredToken();
+      const { query, granularity } = buildAnalyticsRequest(filters);
+      const authConfig = {
+        headers: { Authorization: `Bearer ${token}` }
+      };
+
       const [overviewRes, rankingRes, timeseriesRes] = await Promise.all([
-        axios.get(`${apiUrl}/analytics/overview?from=${fromISO}&to=${toISO}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        axios.get(`${apiUrl}/analytics/ranking?from=${fromISO}&to=${toISO}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        axios.get(`${apiUrl}/analytics/timeseries/incidents?from=${fromISO}&to=${toISO}&granularity=day`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        axios.get(`${apiUrl}/analytics/overview?${query}`, authConfig),
+        axios.get(`${apiUrl}/analytics/ranking?${query}`, authConfig),
+        axios.get(
+          `${apiUrl}/analytics/timeseries/incidents?${query}&granularity=${granularity}`,
+          authConfig
+        )
       ]);
-      
+
       const overviewData = getApiData(overviewRes);
       const rankingData = getApiData(rankingRes);
       const timeseriesData = getApiData(timeseriesRes);
-      
+
       setAnalyticsData({
         overview: overviewData,
         ranking: rankingData,
@@ -290,20 +412,89 @@ export default function Dashboard() {
       });
     } catch (error) {
       console.error('Erro ao buscar dados de análise:', error);
-      setAnalyticsData({
-        overview: null,
-        ranking: null,
-        timeseries: null
-      });
+      setAnalyticsError(getApiErrorMessage(error));
     } finally {
       setAnalyticsLoading(false);
     }
   };
 
-  // Função para alterar período e recarregar dados
+  const handleExcelExport = async () => {
+    const filters = {
+      period: analyticsPeriod,
+      neighborhoodId: analyticsNeighborhoodId,
+      status: analyticsStatus,
+      customRange: analyticsCustomRange
+    };
+
+    setAnalyticsExporting(true);
+    setAnalyticsError('');
+
+    try {
+      const token = getStoredToken();
+      const { query } = buildAnalyticsRequest(filters);
+      const response = await axios.get(
+        `${apiUrl}/analytics/reports/administrative.xlsx?${query}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'blob'
+        }
+      );
+      const file = new Blob([response.data], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const downloadUrl = window.URL.createObjectURL(file);
+      const link = document.createElement('a');
+
+      link.href = downloadUrl;
+      link.download = `relatorio-administrativo-${formatDateInputValue(new Date())}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      console.error('Erro ao gerar relatório administrativo em Excel:', error);
+      setAnalyticsError('Não foi possível gerar o relatório Excel com os filtros selecionados.');
+    } finally {
+      setAnalyticsExporting(false);
+    }
+  };
+
   const handlePeriodChange = (newPeriod) => {
     setAnalyticsPeriod(newPeriod);
-    fetchAnalyticsData(newPeriod);
+
+    if (newPeriod !== 'custom') {
+      fetchAnalyticsData({ period: newPeriod });
+    }
+  };
+
+  const handleAnalyticsNeighborhoodChange = (event) => {
+    const neighborhoodId = event.target.value;
+    setAnalyticsNeighborhoodId(neighborhoodId);
+    fetchAnalyticsData({ neighborhoodId });
+  };
+
+  const handleAnalyticsStatusChange = (event) => {
+    const status = event.target.value;
+    setAnalyticsStatus(status);
+    fetchAnalyticsData({ status });
+  };
+
+  const handleCustomPeriodApply = () => {
+    fetchAnalyticsData({ period: 'custom', customRange: analyticsCustomRange });
+  };
+
+  const handleClearAnalyticsFilters = () => {
+    const defaultCustomRange = getDefaultCustomRange();
+    setAnalyticsPeriod('7d');
+    setAnalyticsNeighborhoodId('');
+    setAnalyticsStatus('');
+    setAnalyticsCustomRange(defaultCustomRange);
+    fetchAnalyticsData({
+      period: '7d',
+      neighborhoodId: '',
+      status: '',
+      customRange: defaultCustomRange
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -500,6 +691,18 @@ export default function Dashboard() {
       </div>
     );
   }
+
+  const analyticsOverview = analyticsData.overview;
+  const timeseriesPoints = analyticsData.timeseries?.points || [];
+  const maxTimeseriesCount = Math.max(
+    1,
+    ...timeseriesPoints.map((point) => Number(point.count) || 0)
+  );
+  const timeseriesLabelStep = Math.max(1, Math.ceil(timeseriesPoints.length / 12));
+  const hasTimeseriesIncidents = timeseriesPoints.some((point) => point.count > 0);
+  const analyticsPeriodDescription = analyticsOverview?.period
+    ? `${new Date(analyticsOverview.period.from).toLocaleString('pt-BR')} até ${new Date(analyticsOverview.period.to).toLocaleString('pt-BR')}`
+    : '';
 
   return (
     <div>
@@ -846,263 +1049,415 @@ export default function Dashboard() {
           {activeTab === 'analytics' && canViewAnalytics && (
             <div className="px-4 py-6 sm:px-0">
               <div className="space-y-6">
-                <div className="flex justify-between items-center">
-                  <h2 className="text-2xl font-bold text-gray-900">Análises</h2>
-                  
-                  <div className="flex items-center space-x-4">
-                    {/* Botão de Atualização Manual */}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">Análises</h2>
+                    {analyticsPeriodDescription && (
+                      <p className="mt-1 text-sm text-gray-500">{analyticsPeriodDescription}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
                     <button
-                      onClick={() => fetchAnalyticsData(analyticsPeriod)}
-                      disabled={analyticsLoading}
-                      className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                      title="Atualizar análises manualmente"
+                      type="button"
+                      onClick={handleExcelExport}
+                      disabled={analyticsExporting}
+                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md border border-green-700 bg-green-700 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      title="Gerar relatório administrativo em Excel"
                     >
-                      <svg className={`h-4 w-4 mr-2 ${analyticsLoading ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                      {analyticsLoading ? 'Atualizando...' : 'Atualizar'}
+                      <ArrowDownTrayIcon className="h-4 w-4" />
+                      {analyticsExporting ? 'Gerando Excel...' : 'Relatório Excel'}
                     </button>
-                    
-                    {/* Filtro de Período */}
-                    <div className="flex space-x-2">
-                      {['24h', '7d', '30d'].map((period) => (
-                        <button
-                          key={period}
-                          onClick={() => handlePeriodChange(period)}
-                          className={`px-3 py-1 rounded-md text-sm font-medium ${
-                            analyticsPeriod === period
-                              ? 'bg-blue-100 text-blue-700'
-                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                          }`}
-                        >
-                          {period === '24h' ? '24 horas' : period === '7d' ? '7 dias' : '30 dias'}
-                        </button>
-                      ))}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => fetchAnalyticsData()}
+                      disabled={analyticsLoading}
+                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      title="Atualizar análises"
+                    >
+                      <ArrowPathIcon className={`h-4 w-4 ${analyticsLoading ? 'animate-spin' : ''}`} />
+                      Atualizar
+                    </button>
                   </div>
                 </div>
+
+                <section className="border-y border-gray-200 bg-gray-50 px-4 py-4">
+                  <div className="space-y-4">
+                    <div>
+                      <span className="mb-2 block text-sm font-medium text-gray-700">Período</span>
+                      <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-gray-300 bg-white p-1">
+                        {[
+                          { value: '24h', label: '24 horas' },
+                          { value: '7d', label: '7 dias' },
+                          { value: '30d', label: '30 dias' },
+                          { value: 'custom', label: 'Personalizado' }
+                        ].map((period) => (
+                          <button
+                            type="button"
+                            key={period.value}
+                            onClick={() => handlePeriodChange(period.value)}
+                            className={`min-h-[36px] whitespace-nowrap rounded px-3 py-1.5 text-sm font-medium ${
+                              analyticsPeriod === period.value
+                                ? 'bg-gray-900 text-white'
+                                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                            }`}
+                          >
+                            {period.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div>
+                        <label htmlFor="analytics-neighborhood" className="mb-1 block text-sm font-medium text-gray-700">
+                          Bairro
+                        </label>
+                        <select
+                          id="analytics-neighborhood"
+                          value={analyticsNeighborhoodId}
+                          onChange={handleAnalyticsNeighborhoodChange}
+                          className="block min-h-[42px] w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                        >
+                          <option value="">Todos os bairros</option>
+                          {[...neighborhoods]
+                            .sort((left, right) => left.bairro.localeCompare(right.bairro, 'pt-BR'))
+                            .map((neighborhood) => (
+                              <option key={neighborhood.id} value={neighborhood.id}>
+                                {neighborhood.bairro}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label htmlFor="analytics-status" className="mb-1 block text-sm font-medium text-gray-700">
+                          Status da ocorrência
+                        </label>
+                        <select
+                          id="analytics-status"
+                          value={analyticsStatus}
+                          onChange={handleAnalyticsStatusChange}
+                          className="block min-h-[42px] w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                        >
+                          <option value="">Intermitência e falta de água</option>
+                          <option value="intermitente">Somente intermitência</option>
+                          <option value="falta">Somente falta de água</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {analyticsPeriod === 'custom' && (
+                      <div className="grid grid-cols-1 gap-4 border-t border-gray-200 pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                        <div>
+                          <label htmlFor="analytics-from" className="mb-1 block text-sm font-medium text-gray-700">
+                            Data inicial
+                          </label>
+                          <input
+                            id="analytics-from"
+                            type="date"
+                            value={analyticsCustomRange.from}
+                            onChange={(event) => setAnalyticsCustomRange((current) => ({
+                              ...current,
+                              from: event.target.value
+                            }))}
+                            className="block min-h-[42px] w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="analytics-to" className="mb-1 block text-sm font-medium text-gray-700">
+                            Data final
+                          </label>
+                          <input
+                            id="analytics-to"
+                            type="date"
+                            value={analyticsCustomRange.to}
+                            onChange={(event) => setAnalyticsCustomRange((current) => ({
+                              ...current,
+                              to: event.target.value
+                            }))}
+                            className="block min-h-[42px] w-full rounded-md border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleCustomPeriodApply}
+                          disabled={analyticsLoading}
+                          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <FunnelIcon className="h-4 w-4" />
+                          Aplicar
+                        </button>
+                      </div>
+                    )}
+
+                    {(analyticsNeighborhoodId || analyticsStatus || analyticsPeriod === 'custom') && (
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={handleClearAnalyticsFilters}
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900"
+                        >
+                          <XMarkIcon className="h-4 w-4" />
+                          Limpar filtros
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {analyticsError && (
+                  <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {analyticsError}
+                  </div>
+                )}
 
                 {analyticsLoading ? (
                   <div className="text-center py-12">
                     <div className="text-gray-500">Carregando análises...</div>
                   </div>
-                ) : analyticsData.overview ? (
+                ) : analyticsOverview ? (
                   <>
-                    {/* Cards de Métricas */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                      {/* Disponibilidade */}
-                      <div className="bg-white overflow-hidden shadow rounded-lg">
-                        <div className="p-5">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0">
-                               <CheckCircleIcon className="h-6 w-6 text-green-400" />
-                             </div>
-                            <div className="ml-5 w-0 flex-1">
-                              <dl>
-                                <dt className="text-sm font-medium text-gray-500 truncate">
-                                  Disponibilidade
-                                </dt>
-                                <dd className="text-lg font-medium text-gray-900">
-                                  {analyticsData.overview.availability_pct?.toFixed(1) || 0}%
-                                </dd>
-                              </dl>
-                            </div>
-                          </div>
-                        </div>
+                    <section className="space-y-3">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">Situação atual</h3>
+                        <p className="text-sm text-gray-500">Status mais recente dos bairros monitorados</p>
                       </div>
-
-                      {/* Total de Incidentes */}
-                      <div className="bg-white overflow-hidden shadow rounded-lg">
-                        <div className="p-5">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0">
-                               <ExclamationTriangleIcon className="h-6 w-6 text-red-400" />
-                             </div>
-                            <div className="ml-5 w-0 flex-1">
-                              <dl>
-                                <dt className="text-sm font-medium text-gray-500 truncate">
-                                  Total de Incidentes
-                                </dt>
-                                <dd className="text-lg font-medium text-gray-900">
-                                  {analyticsData.overview.incidents?.total || 0}
-                                </dd>
-                              </dl>
-                            </div>
-                          </div>
-                        </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                        <AnalyticsMetricCard
+                          icon={HomeIcon}
+                          iconClass="text-blue-600"
+                          label="Bairros monitorados"
+                          value={analyticsOverview.now?.total ?? 0}
+                        />
+                        <AnalyticsMetricCard
+                          icon={CheckCircleIcon}
+                          iconClass="text-green-600"
+                          label="Normal"
+                          value={analyticsOverview.now?.normal ?? 0}
+                        />
+                        <AnalyticsMetricCard
+                          icon={SignalIcon}
+                          iconClass="text-orange-600"
+                          label="Intermitência"
+                          value={analyticsOverview.now?.intermitente ?? 0}
+                        />
+                        <AnalyticsMetricCard
+                          icon={XCircleIcon}
+                          iconClass="text-red-600"
+                          label="Sem água"
+                          value={analyticsOverview.now?.falta ?? 0}
+                        />
+                        <AnalyticsMetricCard
+                          icon={QuestionMarkCircleIcon}
+                          iconClass="text-gray-500"
+                          label="Sem informação"
+                          value={analyticsOverview.now?.sem_informacao ?? 0}
+                        />
                       </div>
+                    </section>
 
-                      {/* MTTR */}
-                      <div className="bg-white overflow-hidden shadow rounded-lg">
-                        <div className="p-5">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0">
-                               <ClockIcon className="h-6 w-6 text-yellow-400" />
-                             </div>
-                            <div className="ml-5 w-0 flex-1">
-                              <dl>
-                                <dt className="text-sm font-medium text-gray-500 truncate">
-                                  MTTR (min)
-                                </dt>
-                                <dd className="text-lg font-medium text-gray-900">
-                                  {analyticsData.overview.mttr_min?.toFixed(0) || 'N/A'}
-                                </dd>
-                              </dl>
-                            </div>
-                          </div>
-                        </div>
+                    <section className="space-y-3">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">Indicadores do período</h3>
+                        <p className="text-sm text-gray-500">Ocorrências e recuperação no intervalo selecionado</p>
                       </div>
-
-                      {/* Bairros Sem Água Agora */}
-                      <div className="bg-white overflow-hidden shadow rounded-lg">
-                        <div className="p-5">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0">
-                              <MapPinIcon className="h-6 w-6 text-blue-400" />
-                            </div>
-                            <div className="ml-5 w-0 flex-1">
-                              <dl>
-                                <dt className="text-sm font-medium text-gray-500 truncate">
-                                  Sem Água Agora
-                                </dt>
-                                <dd className="text-lg font-medium text-gray-900">
-                                  {analyticsData.overview.now?.falta || 0}
-                                </dd>
-                              </dl>
-                            </div>
-                          </div>
-                        </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                        <AnalyticsMetricCard
+                          icon={ExclamationTriangleIcon}
+                          iconClass="text-red-600"
+                          label="Incidentes"
+                          value={analyticsOverview.incidents?.total ?? 0}
+                          description={analyticsStatus
+                            ? analyticsStatus === 'falta' ? 'Faltas de água registradas' : 'Intermitências registradas'
+                            : `${analyticsOverview.incidents?.intermitente ?? 0} intermitências | ${analyticsOverview.incidents?.falta ?? 0} faltas`}
+                        />
+                        <AnalyticsMetricCard
+                          icon={MapPinIcon}
+                          iconClass="text-violet-600"
+                          label="Bairros afetados"
+                          value={analyticsOverview.incidents?.affected_neighborhoods ?? 0}
+                          description={`de ${analyticsOverview.now?.total ?? 0} monitorados`}
+                        />
+                        <AnalyticsMetricCard
+                          icon={ClockIcon}
+                          iconClass="text-orange-600"
+                          label="Downtime total"
+                          value={formatDuration(analyticsOverview.downtime?.total_min)}
+                          description={analyticsStatus
+                            ? analyticsStatus === 'falta'
+                              ? `${formatDuration(analyticsOverview.downtime?.falta_min)} sem água`
+                              : `${formatDuration(analyticsOverview.downtime?.intermitente_min)} em intermitência`
+                            : `${formatDuration(analyticsOverview.downtime?.intermitente_min)} intermitente | ${formatDuration(analyticsOverview.downtime?.falta_min)} sem água`}
+                        />
+                        <AnalyticsMetricCard
+                          icon={ArrowPathIcon}
+                          iconClass="text-teal-600"
+                          label="MTTR"
+                          value={formatDuration(analyticsOverview.mttr_min)}
+                          description={`${analyticsOverview.resolved_incidents ?? 0} recuperações concluídas`}
+                        />
+                        <AnalyticsMetricCard
+                          icon={CheckCircleIcon}
+                          iconClass="text-green-600"
+                          label="Disponibilidade"
+                          value={`${Number(analyticsOverview.availability_pct || 0).toFixed(1)}%`}
+                          description="No período e escopo selecionados"
+                        />
                       </div>
-                    </div>
+                    </section>
 
-                    {/* Rankings */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* Top 5 por Incidentes */}
-                      <div className="bg-white shadow overflow-hidden sm:rounded-md">
-                        <div className="px-4 py-5 sm:px-6">
-                          <h3 className="text-lg leading-6 font-medium text-gray-900">
-                            Top 5 - Mais Incidentes
-                          </h3>
-                          <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                            Bairros com mais incidentes no período
-                          </p>
-                        </div>
-                        <ul className="divide-y divide-gray-200">
-                          {analyticsData.ranking?.by_incidents?.slice(0, 5).map((item, index) => (
-                            <li key={item.neighborhood_id} className="px-4 py-4 sm:px-6">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center">
-                                  <div className="flex-shrink-0">
-                                    <div className={`h-8 w-8 rounded-full flex items-center justify-center ${
-                                      index === 0 ? 'bg-yellow-100 text-yellow-800' :
-                                      index === 1 ? 'bg-gray-100 text-gray-800' :
-                                      index === 2 ? 'bg-orange-100 text-orange-800' :
-                                      'bg-gray-50 text-gray-600'
-                                    }`}>
-                                      <span className="text-sm font-medium">
+                    <section className="space-y-3">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">Bairros mais afetados</h3>
+                        <p className="text-sm text-gray-500">Ranking consolidado no período selecionado</p>
+                      </div>
+                      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                          <div className="border-b border-gray-200 px-4 py-4 sm:px-6">
+                            <h4 className="font-semibold text-gray-900">Mais incidentes</h4>
+                            <p className="mt-1 text-sm text-gray-500">Quantidade de ocorrências registradas</p>
+                          </div>
+                          <ul className="divide-y divide-gray-200">
+                            {(analyticsData.ranking?.by_incidents?.length ?? 0) > 0 ? (
+                              analyticsData.ranking.by_incidents.slice(0, 5).map((item, index) => (
+                                <li key={item.neighborhood_id} className="px-4 py-3 sm:px-6">
+                                  <div className="flex min-w-0 items-center justify-between gap-4">
+                                    <div className="flex min-w-0 items-center gap-3">
+                                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-700">
                                         {index + 1}
                                       </span>
+                                      <div className="min-w-0">
+                                        <p className="truncate text-sm font-medium text-gray-900">{item.name}</p>
+                                        {!analyticsStatus && (
+                                          <p className="text-xs text-gray-500">
+                                            {item.intermitente} intermitências | {item.falta} faltas
+                                          </p>
+                                        )}
+                                      </div>
                                     </div>
+                                    <span className="flex-shrink-0 text-sm font-semibold text-gray-900">
+                                      {item.count}
+                                    </span>
                                   </div>
-                                  <div className="ml-4">
-                                    <div className="text-sm font-medium text-gray-900">
-                                      {item.name}
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="text-sm font-medium text-gray-900">
-                                  {item.count} incidentes
-                                </div>
-                              </div>
-                            </li>
-                          )) || (
-                            <li className="px-4 py-4 sm:px-6 text-center text-gray-500">
-                              Nenhum dado disponível
-                            </li>
-                          )}
-                        </ul>
-                      </div>
-
-                      {/* Top 5 por Downtime */}
-                      <div className="bg-white shadow overflow-hidden sm:rounded-md">
-                        <div className="px-4 py-5 sm:px-6">
-                          <h3 className="text-lg leading-6 font-medium text-gray-900">
-                            Top 5 - Maior Downtime
-                          </h3>
-                          <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                            Bairros com maior tempo de inatividade
-                          </p>
+                                </li>
+                              ))
+                            ) : (
+                              <li className="px-4 py-8 text-center text-sm text-gray-500">
+                                Nenhum incidente registrado
+                              </li>
+                            )}
+                          </ul>
                         </div>
-                        <ul className="divide-y divide-gray-200">
-                          {analyticsData.ranking?.by_downtime_min?.slice(0, 5).map((item, index) => (
-                            <li key={item.neighborhood_id} className="px-4 py-4 sm:px-6">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center">
-                                  <div className="flex-shrink-0">
-                                    <div className={`h-8 w-8 rounded-full flex items-center justify-center ${
-                                      index === 0 ? 'bg-red-100 text-red-800' :
-                                      index === 1 ? 'bg-orange-100 text-orange-800' :
-                                      index === 2 ? 'bg-yellow-100 text-yellow-800' :
-                                      'bg-gray-50 text-gray-600'
-                                    }`}>
-                                      <span className="text-sm font-medium">
+
+                        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                          <div className="border-b border-gray-200 px-4 py-4 sm:px-6">
+                            <h4 className="font-semibold text-gray-900">Maior downtime</h4>
+                            <p className="mt-1 text-sm text-gray-500">Tempo acumulado de indisponibilidade</p>
+                          </div>
+                          <ul className="divide-y divide-gray-200">
+                            {(analyticsData.ranking?.by_downtime_min?.length ?? 0) > 0 ? (
+                              analyticsData.ranking.by_downtime_min.slice(0, 5).map((item, index) => (
+                                <li key={item.neighborhood_id} className="px-4 py-3 sm:px-6">
+                                  <div className="flex min-w-0 items-center justify-between gap-4">
+                                    <div className="flex min-w-0 items-center gap-3">
+                                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-700">
                                         {index + 1}
                                       </span>
+                                      <div className="min-w-0">
+                                        <p className="truncate text-sm font-medium text-gray-900">{item.name}</p>
+                                        {!analyticsStatus && (
+                                          <p className="text-xs text-gray-500">
+                                            {formatDuration(item.intermitente_min)} intermitente | {formatDuration(item.falta_min)} sem água
+                                          </p>
+                                        )}
+                                      </div>
                                     </div>
+                                    <span className="flex-shrink-0 text-sm font-semibold text-gray-900">
+                                      {formatDuration(item.minutes)}
+                                    </span>
                                   </div>
-                                  <div className="ml-4">
-                                    <div className="text-sm font-medium text-gray-900">
-                                      {item.name}
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="text-sm font-medium text-gray-900">
-                                  {Math.round(item.minutes)} min
-                                </div>
-                              </div>
-                            </li>
-                          )) || (
-                            <li className="px-4 py-4 sm:px-6 text-center text-gray-500">
-                              Nenhum dado disponível
-                            </li>
-                          )}
-                        </ul>
-                      </div>
-                    </div>
-
-                    {/* Série Temporal de Incidentes */}
-                    {analyticsData.timeseries?.points && analyticsData.timeseries.points.length > 0 && (
-                      <div className="bg-white shadow overflow-hidden sm:rounded-md">
-                        <div className="px-4 py-5 sm:px-6">
-                          <h3 className="text-lg leading-6 font-medium text-gray-900">
-                            Incidentes por Dia
-                          </h3>
-                          <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                            Distribuição temporal dos incidentes
-                          </p>
+                                </li>
+                              ))
+                            ) : (
+                              <li className="px-4 py-8 text-center text-sm text-gray-500">
+                                Nenhum downtime registrado
+                              </li>
+                            )}
+                          </ul>
                         </div>
-                        <div className="px-4 py-4">
-                          <div className="flex items-end space-x-1 h-32">
-                            {analyticsData.timeseries.points.map((point, index) => {
-                              const maxCount = Math.max(...analyticsData.timeseries.points.map(p => p.count));
-                              const height = maxCount > 0 ? (point.count / maxCount) * 100 : 0;
+                      </div>
+                    </section>
+
+                    <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                      <div className="flex flex-col gap-3 border-b border-gray-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                        <div>
+                          <h3 className="font-semibold text-gray-900">
+                            Incidentes por {{ hour: 'hora', day: 'dia', week: 'semana', month: 'mês' }[analyticsData.timeseries?.granularity] || 'dia'}
+                          </h3>
+                          <p className="mt-1 text-sm text-gray-500">Distribuição das ocorrências no período</p>
+                        </div>
+                        <div className="flex items-center gap-4 text-xs text-gray-600">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="h-2.5 w-2.5 rounded-sm bg-orange-500"></span>
+                            Intermitência
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="h-2.5 w-2.5 rounded-sm bg-red-500"></span>
+                            Falta de água
+                          </span>
+                        </div>
+                      </div>
+
+                      {hasTimeseriesIncidents ? (
+                        <div className="overflow-x-auto px-4 py-5 sm:px-6">
+                          <div
+                            className="flex h-52 items-end gap-2"
+                            style={{ minWidth: `${Math.max(640, timeseriesPoints.length * 42)}px` }}
+                          >
+                            {timeseriesPoints.map((point, index) => {
+                              const barHeight = (point.count / maxTimeseriesCount) * 100;
+                              const intermitenteHeight = point.count > 0
+                                ? (point.intermitente / point.count) * 100
+                                : 0;
+                              const faltaHeight = point.count > 0
+                                ? (point.falta / point.count) * 100
+                                : 0;
+
                               return (
-                                <div key={index} className="flex-1 flex flex-col items-center">
-                                  <div 
-                                    className="bg-blue-500 w-full rounded-t"
-                                    style={{ height: `${height}%` }}
-                                    title={`${point.date}: ${point.count} incidentes`}
-                                  ></div>
-                                  <div className="text-xs text-gray-500 mt-1 transform -rotate-45 origin-top-left">
-                                    {new Date(point.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}
+                                <div key={point.date} className="flex h-full min-w-[28px] flex-1 flex-col items-center justify-end">
+                                  <span className="mb-1 h-5 text-xs font-medium text-gray-600">
+                                    {point.count || ''}
+                                  </span>
+                                  <div className="flex h-36 w-full max-w-[28px] items-end border-b border-gray-300">
+                                    <div
+                                      className="flex w-full flex-col justify-end overflow-hidden rounded-t-sm"
+                                      style={{ height: `${barHeight}%` }}
+                                      title={`${formatTimeseriesLabel(point.date, analyticsData.timeseries.granularity)}: ${point.count} incidentes`}
+                                    >
+                                      {point.intermitente > 0 && (
+                                        <div className="w-full bg-orange-500" style={{ height: `${intermitenteHeight}%` }}></div>
+                                      )}
+                                      {point.falta > 0 && (
+                                        <div className="w-full bg-red-500" style={{ height: `${faltaHeight}%` }}></div>
+                                      )}
+                                    </div>
                                   </div>
+                                  <span className="mt-2 h-5 whitespace-nowrap text-[11px] text-gray-500">
+                                    {index % timeseriesLabelStep === 0
+                                      ? formatTimeseriesLabel(point.date, analyticsData.timeseries.granularity)
+                                      : ''}
+                                  </span>
                                 </div>
                               );
                             })}
                           </div>
                         </div>
-                      </div>
-                    )}
+                      ) : (
+                        <div className="px-4 py-10 text-center text-sm text-gray-500">
+                          Nenhum incidente registrado neste período
+                        </div>
+                      )}
+                    </section>
                   </>
                 ) : (
                   <div className="text-center py-12">

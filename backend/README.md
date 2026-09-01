@@ -160,8 +160,11 @@ Status validos:
 - `GET /api/analytics/overview`
 - `GET /api/analytics/ranking`
 - `GET /api/analytics/timeseries/incidents`
+- `GET /api/analytics/reports/administrative.xlsx`
 - `GET /api/analytics-instant/overview`
 - `GET /api/analytics-instant/availability`
+
+O relatorio Excel aceita os mesmos parametros `from`, `to`, `neighborhoodId` e `status` usados no painel de analises. O arquivo apresenta o historico de incidentes, o ranking por incidentes e o ranking por downtime.
 
 ### Sistema
 
